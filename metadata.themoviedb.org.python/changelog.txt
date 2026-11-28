@@ -1,3 +1,12 @@
+v3.3.0 (2026-11-28)
+- add timeout to all API requests
+- retry failed API requests, once
+- use fewer requests to fetch same data from TMDB
+- reuse network connections and cache API results
+- log failed partial requests, such as IMDB and trakt
+- improve search request and result display
+- Ignore IMDB ratings config
+
 v3.2.2 (2026-08-19)
 - Updated Czech and Chinese translations
 
