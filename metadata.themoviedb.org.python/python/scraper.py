@@ -7,7 +7,6 @@ import xbmcplugin
 
 from lib.tmdbscraper.tmdb import TMDBMovieScraper
 from lib.tmdbscraper.fanarttv import get_details as get_fanarttv_artwork
-from lib.tmdbscraper.imdbratings import get_details as get_imdb_details
 from lib.tmdbscraper.traktratings import get_trakt_ratinginfo
 from scraper_datahelper import combine_scraped_details_info_and_ratings, \
     combine_scraped_details_available_artwork, find_uniqueids_in_text, get_params
@@ -54,7 +53,8 @@ def search_for_movie(title, year, handle, settings):
         xbmcplugin.addDirectoryItem(handle=handle, url=build_lookup_string(uniqueids),
             listitem=listitem, isFolder=True)
 
-_articles = [prefix + article for prefix in (', ', ' ') for article in ("the", "a", "an")]
+# Only the forms with a comma, as in "Matrix, The": a title such as "Plan A" keeps its last word
+_articles = [', ' + article for article in ("the", "a", "an")]
 def _strip_trailing_article(title):
     title = title.lower()
     for article in _articles:
@@ -113,16 +113,15 @@ def get_details(input_uniqueids, handle, settings, fail_silently=False):
     details = configure_tmdb_artwork(details, settings)
 
     if settings.getSettingString('RatingS') == 'IMDb' or settings.getSettingBool('imdbanyway'):
-        imdbinfo = get_imdb_details(details['uniqueids'])
-        if 'error' in imdbinfo:
-            header = "The Movie Database Python error with website IMDB"
-            log(header + ': ' + imdbinfo['error'], xbmc.LOGWARNING)
-        else:
-            details = combine_scraped_details_info_and_ratings(details, imdbinfo)
+        log("IMDB ratings no longer work in Kodi Nexus.")
 
     if settings.getSettingString('RatingS') == 'Trakt' or settings.getSettingBool('traktanyway'):
         traktinfo = get_trakt_ratinginfo(details['uniqueids'])
-        details = combine_scraped_details_info_and_ratings(details, traktinfo)
+        if 'error' in traktinfo:
+            log("The Movie Database Python error with website Trakt: " + traktinfo['error'],
+                xbmc.LOGWARNING)
+        else:
+            details = combine_scraped_details_info_and_ratings(details, traktinfo)
 
     if is_fanarttv_configured(settings):
         fanarttv_info = get_fanarttv_artwork(details['uniqueids'],
@@ -144,6 +143,9 @@ def get_details(input_uniqueids, handle, settings, fail_silently=False):
     infotag.setRatings(build_ratings(details['ratings']), find_defaultrating(details['ratings']))
     IMAGE_LIMIT = settings.getSettingInt('maxartwork')
     add_artworks(listitem, details['available_art'], IMAGE_LIMIT)
+
+    if hasattr(infotag, 'setOriginalLanguage') and details['original_language']:
+        infotag.setOriginalLanguage(details['original_language'])
 
     xbmcplugin.setResolvedUrl(handle=handle, succeeded=True, listitem=listitem)
     return True
@@ -199,8 +201,15 @@ def parse_lookup_string(uniqueids):
         log("Can't parse this lookup string, is it from another add-on?\n" + uniqueids, xbmc.LOGWARNING)
         return None
 
-def run():
-    params = get_params(sys.argv[1:])
+def run(argv, handle):
+    """One call from Kodi: argv as Kodi passes it to the script, handle the call's.
+
+    Kodi runs the script again for each call, in an interpreter it keeps (reuselanguageinvoker), so
+    what the add-on keeps between calls, such as api_utils.SESSION, lives at module level. A Kodi
+    that imported this module once and called run() for each call would keep it the same way.
+    """
+    params = get_params(argv[1:])
+    params['handle'] = handle
     enddir = True
     if 'action' in params:
         settings = ADDON_SETTINGS if not params.get('pathSettings') else \
@@ -221,4 +230,4 @@ def run():
         xbmcplugin.endOfDirectory(params['handle'])
 
 if __name__ == '__main__':
-    run()
+    run(sys.argv, int(sys.argv[1]))
