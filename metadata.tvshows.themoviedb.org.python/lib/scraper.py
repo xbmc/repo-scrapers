@@ -5,6 +5,7 @@
 import json
 import re
 import time
+import unicodedata
 
 import xbmc
 import xbmcgui
@@ -37,6 +38,7 @@ _NFO_IMDB = re.compile(r'imdb\.com/title/(tt\d+)')
 _NFO_NAMED_SEASON = re.compile(
     r'<namedseason\s+number="(\d+)">([^<]+)</namedseason>'
 )
+_NFO_ROOT_END = re.compile(r'</(?:tvshow|episodedetails)\s*>')
 
 _RE_PARAGRAPH = re.compile(r'</p>\s*<p>')
 _RE_HTML_TAG = re.compile(r'<[^>]+>')
@@ -128,17 +130,18 @@ def _find(handle, api, params, _settings):
         elif len(inner) == 4 and inner.isdigit() and not year:
             year = inner
 
+    query_lower = clean_title.lower()
+
     # Search by external ID if title looks like one
     results = _search_by_external_id(api, clean_title)
     if results is None:
         results = api.search_shows(clean_title, year)
-        # Year might be off-by-one in folder name, retry unfiltered
-        if not results and year:
+        # a wrong year returns nothing, or only alternative-title matches
+        if year and not any(_named_like(query_lower, s) for s in results):
             results = api.search_shows(clean_title)
 
     # Sort by title similarity + year proximity so Kodi auto-selects best match
     query_year = int(year) if year and year.isdigit() else 0
-    query_lower = clean_title.lower()
     for show in results:
         show['_relevance'] = _search_relevance(
             show.get('name', ''), show.get('original_name', ''),
@@ -332,12 +335,6 @@ def _getartwork(handle, api, params, settings):
 
 def _nfo_url(handle, params):
     nfo = params.get('nfo', '')
-
-    # Kodi handles complete NFOs (with <uniqueid>) itself, skip
-    if '<uniqueid' in nfo:
-        xbmcplugin.endOfDirectory(handle)
-        return
-
     show_id, provider, ep_grouping, named_seasons = _parse_nfo(nfo)
     log.debug('NfoUrl: id={}, provider={}, ep_group={}'.format(
         show_id, provider, ep_grouping or 'none'))
@@ -372,22 +369,29 @@ def _nfo_url(handle, params):
 
 
 _RE_PUNCT = re.compile(r'[:\-,.!?…\u2013\u2014\']+')
+_RE_MARKS = re.compile(r'[^\w\s]+')
 
 
 def _normalize(text):
     return ' '.join(_RE_PUNCT.sub(' ', text).split())
 
 
+def _fold(text):
+    """Fold to lowercase without accents or punctuation, fullwidth forms plain, × and & as words."""
+    text = unicodedata.normalize('NFKD', text)
+    # Latin, Greek and Cyrillic accents only; kana voicing marks and Hangul must survive
+    text = ''.join(c for c in text if not 0x300 <= ord(c) <= 0x36f)
+    text = unicodedata.normalize('NFC', text).casefold()
+    text = text.replace('\N{MULTIPLICATION SIGN}', ' x ').replace('&', ' and ')
+    return ' '.join(_RE_MARKS.sub('', text).split())
+
+
 def _title_relevance(query, title):
-    """0.0-1.0: exact=1.0, prefix=0.95, contained=0.8, all words=0.6."""
+    """0.0-1.0 match of the names lowercased, normalized or folded, looser forms scoring less."""
     q = query.lower()
     t = title.lower()
-    if not q or not t:
-        return 0.0
-    score = _title_match(q, t)
-    if score >= 0.6:
-        return score
-    return _title_match(_normalize(q), _normalize(t))
+    forms = ((q, t, 1.0), (_normalize(q), _normalize(t), 0.99), (_fold(q), _fold(t), 0.98))
+    return max((weight * _title_match(a, b) for a, b, weight in forms if a and b), default=0.0)
 
 
 def _title_match(q, t):
@@ -405,9 +409,15 @@ def _title_match(q, t):
     return 0.0
 
 
+def _named_like(query_lower, show):
+    """Whether a search hit is called what the query asked for, in either name."""
+    return bool(_title_relevance(query_lower, show.get('name', ''))
+                or _title_relevance(query_lower, show.get('original_name', '')))
+
+
 def _search_relevance(name, original_name, first_air_date, query_lower,
                       query_year, origin_country=None, country_hint=''):
-    """Score title + year + country match. Range roughly -0.6 to 3.0."""
+    """Score title + year + country match. Range roughly -0.6 to 2.5."""
     title_score = _title_relevance(query_lower, name)
     if original_name:
         alt = _title_relevance(query_lower, original_name)
@@ -418,7 +428,8 @@ def _search_relevance(name, original_name, first_air_date, query_lower,
     if query_year and has_date:
         try:
             result_year = int(first_air_date[:4])
-            year_score = max(0.0, 1.0 - 0.5 * abs(query_year - result_year))
+            # never reaches the weakest title tier
+            year_score = max(0.0, 0.5 - 0.25 * abs(query_year - result_year))
         except ValueError:
             pass
     # Stub entries with no air date rank below complete entries
@@ -532,6 +543,7 @@ def _resolve_episode_guide(api, params):
                  'refresh the show to update'.format(base))
         ep_group = parts[1] if len(parts) > 1 else ''
         return base, ep_group
+    log.info('episodeguide is not a TMDb guide, update tvshow.nfo: {}'.format(base[:80]))
     return '', ''
 
 
@@ -540,6 +552,11 @@ def _parse_nfo(nfo):
     named_seasons = {}
     for match in _NFO_NAMED_SEASON.finditer(nfo):
         named_seasons[int(match.group(1))] = match.group(2)
+
+    # URLs inside the XML are data (episodeguide, thumbs); a scrape URL follows the root
+    ends = list(_NFO_ROOT_END.finditer(nfo))
+    if ends:
+        nfo = nfo[ends[-1].end():]
 
     match = _NFO_TMDB.search(nfo)
     if match:
@@ -590,13 +607,13 @@ def _apply_episode_grouping(api, group_id, episodes):
 
 
 def _add_season_stubs(show, ep_group_data):
-    """Add empty season entries for episode group parts missing from TMDB."""
+    """Add stub season entries for episode group parts missing from TMDB."""
     existing = {s.get('season_number', 0) for s in show.get('seasons', [])}
     added = 0
     for grp in ep_group_data:
         snum = grp.get('order', 0)
         if snum not in existing:
-            show.setdefault('seasons', []).append({'season_number': snum})
+            show.setdefault('seasons', []).append({'season_number': snum, 'stub': True})
             existing.add(snum)
             added += 1
     if added:
