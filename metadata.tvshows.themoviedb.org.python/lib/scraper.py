@@ -274,6 +274,7 @@ def _getepisodelist(handle, api, params, settings):
 
 
 def _getepisodedetails(handle, api, params, settings):
+    """Get an episode's details, fetching the show for its season regulars and IMDb id."""
     url = params.get('url', '')
     parts = url.split('/')
     if len(parts) < 3:
@@ -292,7 +293,6 @@ def _getepisodedetails(handle, api, params, settings):
         _fail(handle)
         return
 
-    # Show's IMDB ID needed for Trakt episode ratings
     show = api.get_show_details(show_id)
     show_imdb_id = ''
     if show:
@@ -300,7 +300,7 @@ def _getepisodedetails(handle, api, params, settings):
 
     li = xbmcgui.ListItem(ep.get('name', ''), offscreen=True)
     _populate_episode(
-        li, ep, season_num, episode_num, settings, show_imdb_id
+        li, ep, season_num, episode_num, settings, show_imdb_id, show
     )
     xbmcplugin.setResolvedUrl(handle, True, li)
 
@@ -630,6 +630,19 @@ def _make_actor(member):
     )
 
 
+def _episode_cast(ep, show, season_num):
+    """Season regulars then guests, regulars as in the show cast so Kodi's merge drops repeats."""
+    show = show or {}
+    season = next((s for s in show.get('seasons', [])
+                   if s.get('season_number') == season_num), {})
+    names = {m.get('name') for m in season.get('credits', {}).get('cast', [])}
+    members = [m for m in show.get('credits', {}).get('cast', []) if m.get('name') in names]
+    regulars = {m['name'] for m in members}
+    members += [g for g in ep.get('guest_stars', [])
+                if g.get('name') and g['name'] not in regulars]
+    return [_make_actor(dict(m, order=i)) for i, m in enumerate(members)]
+
+
 def _clean_plot(text):
     """Convert HTML formatting to Kodi tags, strip remaining HTML."""
     if not text:
@@ -801,7 +814,8 @@ def _populate_show(li, show, settings, ep_grouping='', named_seasons=None,
 
 
 def _populate_episode(li, ep, season_num, episode_num,
-                      settings=None, show_imdb_id=''):
+                      settings=None, show_imdb_id='', show=None):
+    """Populate an episode's list item from TMDB data and the enabled rating sources it can use."""
     vtag = li.getVideoInfoTag()
 
     title = ep.get('name') or 'Episode {}'.format(episode_num)
@@ -815,7 +829,6 @@ def _populate_episode(li, ep, season_num, episode_num,
     vtag.setPremiered(ep.get('air_date', ''))
     vtag.setMediaType('episode')
 
-    # Episode IDs
     ep_ids = {}
     ep_tmdb_id = ep.get('id')
     if ep_tmdb_id:
@@ -827,7 +840,6 @@ def _populate_episode(li, ep, season_num, episode_num,
         ep_ids['tvdb'] = str(ext['tvdb_id'])
     vtag.setUniqueIDs(ep_ids, 'tmdb')
 
-    # Ratings
     settings = settings or {}
     default = settings.get('default_rating', 'TMDb')
     ep_imdb_id = ext.get('imdb_id', '')
@@ -839,7 +851,6 @@ def _populate_episode(li, ep, season_num, episode_num,
             'tmdb', default == 'TMDb',
         )
 
-    # Trakt uses show IMDB ID, not episode IMDB ID
     if show_imdb_id and (default == 'Trakt' or settings.get('trakt_anyway')):
         trakt = trakt_episode(show_imdb_id, season_num, episode_num)
         if trakt:
@@ -852,7 +863,6 @@ def _populate_episode(li, ep, season_num, episode_num,
         if imdb:
             vtag.setRating(imdb[0], imdb[1], 'imdb', default == 'IMDb')
 
-    # Stills
     img_base = get_image_base()
     for still in ep.get('images', {}).get('stills', []):
         path = still.get('file_path')
@@ -863,7 +873,6 @@ def _populate_episode(li, ep, season_num, episode_num,
                 preview='{}w780{}'.format(img_base, path),
             )
 
-    # Crew (deduplicated, matching show-level pattern)
     crew = ep.get('crew', [])
     directors = []
     writers = []
@@ -889,8 +898,7 @@ def _populate_episode(li, ep, season_num, episode_num,
     if runtime:
         vtag.setDuration(runtime * 60)
 
-    # Kodi merges show cast into every episode, regulars already there
-    cast = [_make_actor(g) for g in ep.get('guest_stars', []) if g.get('name')]
+    cast = _episode_cast(ep, show, season_num)
     if cast:
         vtag.setCast(cast)
 
