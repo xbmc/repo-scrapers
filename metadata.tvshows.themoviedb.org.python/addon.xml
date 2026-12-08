@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="metadata.tvshows.themoviedb.org.python"
   name="TMDb TV Shows"
-  version="2.0.10"
+  version="2.0.11"
   provider-name="Team Kodi">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
@@ -10,10 +10,8 @@
   <extension point="xbmc.metadata.scraper.tvshows" library="main.py"/>
   <extension point="xbmc.addon.metadata">
     <reuselanguageinvoker>true</reuselanguageinvoker>
-    <news>2.0.10
-- Fix some episodes being skipped during a library scan
-- Fix a show matching the wrong show when its folder name leaves out punctuation or accents
-- Fix a show missing cast, artwork or ratings when a request briefly fails
+    <news>2.0.11
+- Fix episode cast listing guest stars before the season regulars
     </news>
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>

@@ -1,3 +1,6 @@
+2.0.11
+Fix episode cast listing guest stars before the season regulars
+
 2.0.10
 Fix some episodes being skipped during a library scan
 Fix a show matching the wrong show when its folder name leaves out punctuation or accents
