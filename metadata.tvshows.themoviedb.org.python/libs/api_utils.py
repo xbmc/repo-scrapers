@@ -21,9 +21,10 @@ from __future__ import absolute_import, unicode_literals
 
 import json
 from urllib.request import Request, urlopen
-from urllib.error import URLError
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from pprint import pformat
+import xbmc
 from .utils import logger
 try:
     from typing import Text, Optional, Union, List, Dict, Any  # pylint: disable=unused-import
@@ -32,6 +33,8 @@ except ImportError:
     pass
 
 HEADERS = {}
+TIMEOUT = 15
+RETRY_PAUSE = 1
 
 
 def set_headers(headers):
@@ -56,26 +59,35 @@ def load_info(url, params=None, default=None, resp_type='json', verboselog=False
     if HEADERS:
         logger.debug(str(HEADERS))
     req = Request(url, headers=HEADERS)
-    try:
-        response = urlopen(req)
-    except URLError as e:
-        if hasattr(e, 'reason'):
-            logger.debug(
-                'failed to reach the remote site\nReason: {}'.format(e.reason))
-        elif hasattr(e, 'code'):
+    resp = default
+    for attempt in (1, 2):
+        try:
+            with urlopen(req, timeout=TIMEOUT) as response:
+                body = response.read().decode('utf-8')
+        except HTTPError as e:
+            e.close()
             logger.debug(
                 'remote site unable to fulfill the request\nError code: {}'.format(e.code))
-        response = None
-    if response is None:
-        resp = default
-    elif resp_type.lower() == 'json':
-        try:
-            resp = json.loads(response.read().decode('utf-8'))
-        except json.decoder.JSONDecodeError:
-            logger.debug('remote site sent back bad JSON')
-            resp = default
-    else:
-        resp = response.read().decode('utf-8')
+            retry = e.code == 429 or e.code >= 500
+        except Exception as e:  # pylint: disable=broad-except
+            # URLError, a timeout, or a connection cut while reading the body
+            logger.debug(
+                'failed to reach the remote site\nReason: {}'.format(getattr(e, 'reason', e)))
+            retry = True
+        else:
+            if resp_type.lower() != 'json':
+                resp = body
+                break
+            try:
+                resp = json.loads(body)
+                break
+            except ValueError:
+                logger.debug('remote site sent back bad JSON')
+                retry = True
+        if attempt == 1 and retry and not xbmc.Monitor().waitForAbort(RETRY_PAUSE):
+            logger.debug('trying again')
+            continue
+        break
     if verboselog:
         logger.debug('the api response:\n{}'.format(pformat(resp)))
     return resp
