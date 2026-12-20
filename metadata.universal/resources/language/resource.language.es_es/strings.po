@@ -7,15 +7,15 @@ msgstr ""
 "Project-Id-Version: XBMC Addons\n"
 "Report-Msgid-Bugs-To: translations@kodi.tv\n"
 "POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"PO-Revision-Date: 2026-08-07 03:06+0000\n"
-"Last-Translator: José Antonio Alvarado <jalvarado0.eses@gmail.com>\n"
+"PO-Revision-Date: 2026-12-20 10:46+0000\n"
+"Last-Translator: Alfonso Cachero <alfonso.cachero@gmail.com>\n"
 "Language-Team: Spanish (Spain) <https://kodi.weblate.cloud/projects/kodi-add-ons-information-providers/metadata-universal/es_es/>\n"
 "Language: es_es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 msgctxt "Addon Summary"
 msgid "Universal Movie Scraper"
@@ -45,7 +45,7 @@ msgstr "Obtener tráilers directamente de YouTube"
 # empty string with id 30007
 msgctxt "#30008"
 msgid "Preferred Title Language from"
-msgstr "Idioma de título preferido de"
+msgstr "Idioma de Título Preferido de"
 
 msgctxt "#30009"
 msgid "Enable trailers from themoviedb.org"
@@ -65,80 +65,80 @@ msgstr "Obtener nombre de colección de themoviedb.org"
 
 msgctxt "#30014"
 msgid "Get Plot from"
-msgstr "Obtener argumento de"
+msgstr "Obtener Argumento de"
 
 msgctxt "#30015"
 msgid "Get Cast / Directors / Writers From"
-msgstr "Obtener reparto / directores / escritores de"
+msgstr "Obtener Reparto / Directores / Escritores de"
 
 msgctxt "#30016"
 msgid "Plot Sources"
-msgstr "Fuentes para argumento"
+msgstr "Fuentes para Argumento"
 
 # empty strings from id 30017 to 30019
 msgctxt "#30020"
 msgid "Preferred Plot Language"
-msgstr "Idioma de argumento preferido"
+msgstr "Idioma de Argumento Preferido"
 
 msgctxt "#30021"
 msgid "Get Default Ratings from"
-msgstr "Obtener valoraciones por defecto de"
+msgstr "Obtener Valoraciones por Defecto de"
 
 msgctxt "#30022"
 msgid "Get Genres From"
-msgstr "Obtener género de"
+msgstr "Obtener Género de"
 
 msgctxt "#30023"
 msgid "Get Title From"
-msgstr "Obtener título de"
+msgstr "Obtener Título de"
 
 msgctxt "#30024"
 msgid "Title Sources"
-msgstr "Fuentes para título"
+msgstr "Fuentes para Título"
 
 msgctxt "#30025"
 msgid "Cast & Credits Sources"
-msgstr "Fuentes para reparto y créditos"
+msgstr "Fuentes para Reparto y Créditos"
 
 msgctxt "#30026"
 msgid "Genres Sources"
-msgstr "Fuentes para géneros"
+msgstr "Fuentes para Géneros"
 
 msgctxt "#30027"
 msgid "Preferred Title Language"
-msgstr "Idioma de título preferido"
+msgstr "Idioma de Título Preferido"
 
 msgctxt "#30028"
 msgid "Trailer Sources"
-msgstr "Fuentes para tráilers"
+msgstr "Fuentes para Tráilers"
 
 msgctxt "#30029"
 msgid "Movie Collections"
-msgstr "Colecciones de películas"
+msgstr "Sagas de Películas"
 
 msgctxt "#30030"
 msgid "Rating Sources"
-msgstr "Fuentes para valoraciones"
+msgstr "Fuentes para Valoraciones"
 
 msgctxt "#30031"
 msgid "Certification Settings"
-msgstr "Ajustes de certificación"
+msgstr "Ajustes de Certificación"
 
 msgctxt "#30032"
 msgid "Get Certification From"
-msgstr "Obtener certificación de"
+msgstr "Obtener Certificación de"
 
 msgctxt "#30033"
 msgid "Preferred Certification Country"
-msgstr "País de certificación preferido"
+msgstr "País de Certificación Preferido"
 
 msgctxt "#30034"
 msgid "Preferred Poster Language"
-msgstr "Idioma de póster preferido"
+msgstr "Idioma de Póster Preferido"
 
 msgctxt "#30035"
 msgid "Certification Prefix"
-msgstr "Prefijo de certificación por edades"
+msgstr "Prefijo de Certificación por Edades"
 
 msgctxt "#30037"
 msgid "Enable posters from trakt.tv"
@@ -154,39 +154,39 @@ msgstr "Activar tráilers de trakt.tv"
 
 msgctxt "#30040"
 msgid "Genre Language"
-msgstr "Idioma de género"
+msgstr "Idioma de Género"
 
 msgctxt "#30041"
 msgid "Preferred Trailer Language"
-msgstr "Idioma de tráiler preferido"
+msgstr "Idioma de Tráiler Preferido"
 
 msgctxt "#30042"
 msgid "Get Tagline From"
-msgstr "Obtener eslogan de"
+msgstr "Obtener Eslogan de"
 
 msgctxt "#30043"
 msgid "Preferred Tagline Language"
-msgstr "Idioma de eslogan preferido"
+msgstr "Idioma de Eslogan Preferido"
 
 msgctxt "#30044"
 msgid "Get IMDb TOP250 Ranking"
-msgstr "Obtener ranking TOP250 de IMDb"
+msgstr "Obtener Ranking TOP250 de IMDb"
 
 msgctxt "#30045"
 msgid "Get Outline From"
-msgstr "Obtener sinopsis de"
+msgstr "Obtener Sinopsis de"
 
 msgctxt "#30046"
 msgid "Preferred Set (Collection) Name Language"
-msgstr "Idioma de nombre de colección preferido"
+msgstr "Idioma Preferido del Nombre de la Saga (Colección)"
 
 msgctxt "#30047"
 msgid "Poster Sources"
-msgstr "Fuentes de póster"
+msgstr "Fuentes de Póster"
 
 msgctxt "#30048"
 msgid "Get Keywords and Save as Tags from"
-msgstr "Obtener palabras clave y guardar como etiquetas de"
+msgstr "Obtener Palabras Clave y Guardar como Etiquetas de"
 
 msgctxt "#30100"
 msgid "Rating"
@@ -195,7 +195,7 @@ msgstr "Valoración"
 # empty strings from id 30101 to 30109
 msgctxt "#30110"
 msgid "Rating Generated Using"
-msgstr "Valoraciones generadas usando"
+msgstr "Valoración Generada Usando"
 
 msgctxt "#30111"
 msgid "Also get ratings from IMDb"
@@ -215,11 +215,11 @@ msgstr "Obtener también valoraciones de themoviedb.org"
 
 msgctxt "#30115"
 msgid "Use the Score Aggregated from"
-msgstr "Usar puntuación de"
+msgstr "Usar la Puntuación Agregada de"
 
 msgctxt "#30116"
 msgid "OMDB Api Key"
-msgstr "API key de OMDB"
+msgstr "Clave de API de OMDB"
 
 msgctxt "#30117"
 msgid "Please Register Api Key on omdbapi.com and Add it Above"
@@ -235,11 +235,11 @@ msgstr "Créditos"
 
 msgctxt "#30201"
 msgid "Get Studio from"
-msgstr "Obtener estudio de"
+msgstr "Obtener Estudio de"
 
 msgctxt "#30202"
 msgid "Get Country from"
-msgstr "Obtener país de"
+msgstr "Obtener País de"
 
 msgctxt "#30300"
 msgid "Search"
@@ -255,15 +255,15 @@ msgstr "IMDb"
 
 msgctxt "#30303"
 msgid "Search Engine to Use"
-msgstr "Motor de búsqueda a usar"
+msgstr "Motor de Búsqueda a Usar"
 
 msgctxt "#30304"
 msgid "Secondary Search Language (In Addition to en-us)"
-msgstr "Idioma secundario de búsqueda (Además de en-us)"
+msgstr "Idioma Secundario de Búsqueda (Además de en-us)"
 
 msgctxt "#30305"
 msgid "Include All Movie Categories"
-msgstr "Incluir todas las categorías de películas"
+msgstr "Incluir Todas las Categorías de Películas"
 
 msgctxt "#30306"
 msgid "Warning:"
@@ -275,7 +275,7 @@ msgstr "¡¡¡ Habilitar todas las categorías de películas reducirá en gran m
 
 msgctxt "#30308"
 msgid "Preferred Search Language"
-msgstr "Idioma de búsqueda preferido"
+msgstr "Idioma de Búsqueda Preferido"
 
 msgctxt "#30400"
 msgid "Plot"
@@ -311,7 +311,7 @@ msgstr "Artwork"
 
 msgctxt "#30701"
 msgid "Extra Artwork"
-msgstr "Artwork extra"
+msgstr "Arte Extra"
 
 msgctxt "#30702"
 msgid "Enable clearlogo from fanart.tv"
@@ -339,7 +339,7 @@ msgstr "Activar discart de Fanart.tv"
 
 msgctxt "#30801"
 msgid "Collection Artwork"
-msgstr "Artwork para colección"
+msgstr "Arte de la Saga"
 
 msgctxt "#30802"
 msgid "Enable set poster from fanart.tv"
