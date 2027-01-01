@@ -1,0 +1,320 @@
+# Kodi Media Center language file
+# Addon Name: AniDB.net – TV Shows
+# Addon id: metadata.tvshows.anidb.net.mod
+# Addon Provider: EbonyBirch
+msgid ""
+msgstr ""
+"Project-Id-Version: AniDB.net 2.8.2\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgctxt "#30000"
+msgid "Use Google Search"
+msgstr "Szukaj w Google"
+
+msgctxt "#30001"
+msgid "Title list URL"
+msgstr "Adres URL listy tytułów"
+
+msgctxt "#30002"
+msgid "Mapping list URL"
+msgstr "Adres URL listy powiązań"
+
+msgctxt "#30003"
+msgid "Use custom mappings"
+msgstr "Używaj własnych powiązań"
+
+msgctxt "#30004"
+msgid "Custom mapping URL"
+msgstr "Adres URL własnej listy powiązań"
+
+msgctxt "#30006"
+msgid "Delay loop factor (not seconds)"
+msgstr "Współczynnik pętli opóźniającej (nie w sekundach)"
+
+msgctxt "#30100"
+msgid "Prefer official titles"
+msgstr "Preferuj oficjalne tytuły"
+
+msgctxt "#30101"
+msgid "Preferred metadata language"
+msgstr "Preferowany język metadanych"
+
+msgctxt "#30102"
+msgid "Look up prequels"
+msgstr "Wyszukuj prequele"
+
+msgctxt "#30103"
+msgid "Alternative prequel relation"
+msgstr "Alternatywny typ powiązania z prequelem"
+
+msgctxt "#30104"
+msgid "List only one animation studio"
+msgstr "Podawaj tylko jedno studio animacji"
+
+msgctxt "#30105"
+msgid "Place specials at the end of the episode list"
+msgstr "Umieszczaj odcinki specjalne na końcu listy"
+
+msgctxt "#30106"
+msgid "Insert specials between regular episodes"
+msgstr "Wstawiaj odcinki specjalne między zwykłe odcinki"
+
+msgctxt "#30107"
+msgid "Include supporting roles in the main cast"
+msgstr "Uwzględniaj role drugoplanowe w głównej obsadzie"
+
+msgctxt "#30108"
+msgid "Minimum genre weight"
+msgstr "Minimalna waga gatunku"
+
+msgctxt "#30109"
+msgid "Maximum number of genres"
+msgstr "Maksymalna liczba gatunków"
+
+msgctxt "#30110"
+msgid "Rating type"
+msgstr "Rodzaj oceny"
+
+msgctxt "#30111"
+msgid "Use tags"
+msgstr "Używaj tagów"
+
+msgctxt "#30112"
+msgid "Automatically tag all shows"
+msgstr "Automatycznie oznaczaj wszystkie seriale"
+
+msgctxt "#30113"
+msgid "Tags (separate with semicolons)"
+msgstr "Tagi (oddziel średnikami)"
+
+msgctxt "#30117"
+msgid "Tag by source material"
+msgstr "Dodawaj tagi na podstawie pierwowzoru"
+
+msgctxt "#30118"
+msgid "Source tag prefix"
+msgstr "Przedrostek tagów pierwowzoru"
+
+msgctxt "#30119"
+msgid "Tag by location"
+msgstr "Dodawaj tagi miejsc akcji"
+
+msgctxt "#30120"
+msgid "Location tag prefix"
+msgstr "Przedrostek tagów miejsc akcji"
+
+msgctxt "#30121"
+msgid "Include adult genres"
+msgstr "Uwzględniaj gatunki dla dorosłych"
+
+msgctxt "#30122"
+msgid "Never"
+msgstr "Nigdy"
+
+msgctxt "#30123"
+msgid "Only for titles rated 18+"
+msgstr "Tylko dla tytułów z oznaczeniem 18+"
+
+msgctxt "#30124"
+msgid "Always"
+msgstr "Zawsze"
+
+msgctxt "#30125"
+msgid "Use only the most specific locations"
+msgstr "Używaj tylko najdokładniejszych lokalizacji"
+
+msgctxt "#30126"
+msgid "Tag by target audience"
+msgstr "Dodawaj tagi grup docelowych"
+
+msgctxt "#30127"
+msgid "Audience tag prefix"
+msgstr "Przedrostek tagów grup docelowych"
+
+msgctxt "#30128"
+msgid "Keep the source credit in the plot"
+msgstr "Zachowaj informację o źródle w opisie"
+
+msgctxt "#30129"
+msgid "Fetch ratings"
+msgstr "Pobieraj oceny"
+
+msgctxt "#30130"
+msgid "Use the rating format from before Kodi 17"
+msgstr "Używaj formatu ocen sprzed Kodi 17"
+
+msgctxt "#30203"
+msgid "Fetch extra episode details"
+msgstr "Pobieraj dodatkowe informacje o odcinkach"
+
+msgctxt "#30300"
+msgid "General"
+msgstr "Ogólne"
+
+msgctxt "#30301"
+msgid "Titles, cast & episodes"
+msgstr "Tytuły, obsada i odcinki"
+
+msgctxt "#30302"
+msgid "Genres, ratings & tags"
+msgstr "Gatunki, oceny i tagi"
+
+msgctxt "#30303"
+msgid "TheTVDB"
+msgstr "TheTVDB"
+
+msgctxt "#30304"
+msgid "Artwork"
+msgstr "Grafiki"
+
+msgctxt "#30305"
+msgid "TMDB"
+msgstr "TMDB"
+
+msgctxt "#30306"
+msgid "Use TMDB for missing fanart"
+msgstr "Pobieraj brakujące tła z TMDB"
+
+msgctxt "#30307"
+msgid "TMDB API key (v3)"
+msgstr "Klucz API TMDB (v3)"
+
+msgctxt "#30308"
+msgid "Also offer fanart as landscape images"
+msgstr "Udostępniaj tła również jako miniatury poziome"
+
+msgctxt "#30309"
+msgid "Use TMDB even when fanart exists"
+msgstr "Korzystaj z TMDB, nawet gdy tła są dostępne"
+
+msgctxt "#30310"
+msgid "Enter your 32-character TMDB v3 API key. Leave blank to skip TMDB. The key is visible in settings and may appear in logs."
+msgstr "Wpisz 32-znakowy klucz API TMDB v3. Pozostaw puste pole, aby pominąć TMDB. Klucz jest widoczny w ustawieniach i może trafić do dziennika."
+
+msgctxt "#30311"
+msgid "Enable series fanart"
+msgstr "Pobieraj tła seriali"
+
+msgctxt "#30312"
+msgid "Include TheTVDB artwork"
+msgstr "Pobieraj grafiki z TheTVDB"
+
+msgctxt "#30400"
+msgid "Advanced"
+msgstr "Zaawansowane"
+
+msgctxt "#30401"
+msgid "AniDB client ID"
+msgstr "Identyfikator klienta AniDB"
+
+msgctxt "#30402"
+msgid "AniDB client version"
+msgstr "Wersja klienta AniDB"
+
+msgctxt "#30403"
+msgid "Parent story"
+msgstr "Historia nadrzędna"
+
+msgctxt "#30404"
+msgid "Alternative setting"
+msgstr "Alternatywne realia"
+
+msgctxt "#30405"
+msgid "Side story"
+msgstr "Historia poboczna"
+
+msgctxt "#30406"
+msgid "Average"
+msgstr "Średnia arytmetyczna"
+
+msgctxt "#30407"
+msgid "Weighted average"
+msgstr "Średnia ważona"
+
+msgctxt "#30408"
+msgid "Try Anime-Lists if the title feed is invalid"
+msgstr "Użyj Anime-Lists, jeśli lista tytułów jest nieprawidłowa"
+
+msgctxt "#30409"
+msgid "Include occasional cast members"
+msgstr "Uwzględniaj role epizodyczne"
+
+msgctxt "#30500"
+msgid "English"
+msgstr "English"
+
+msgctxt "#30501"
+msgid "Deutsch"
+msgstr "Deutsch"
+
+msgctxt "#30502"
+msgid "Français"
+msgstr "Français"
+
+msgctxt "#30503"
+msgid "Italiano"
+msgstr "Italiano"
+
+msgctxt "#30504"
+msgid "Čeština"
+msgstr "Čeština"
+
+msgctxt "#30505"
+msgid "Slovenčina"
+msgstr "Slovenčina"
+
+msgctxt "#30506"
+msgid "Magyar"
+msgstr "Magyar"
+
+msgctxt "#30507"
+msgid "Polski"
+msgstr "Polski"
+
+msgctxt "#30508"
+msgid "Русский"
+msgstr "Русский"
+
+msgctxt "#30509"
+msgid "日本語"
+msgstr "日本語"
+
+msgctxt "#30510"
+msgid "中文"
+msgstr "中文"
+
+msgctxt "#30511"
+msgid "Español"
+msgstr "Español"
+
+msgctxt "#30512"
+msgid "Português"
+msgstr "Português"
+
+msgctxt "#30513"
+msgid "Nederlands"
+msgstr "Nederlands"
+
+msgctxt "#30514"
+msgid "한국어"
+msgstr "한국어"
+
+msgctxt "#30515"
+msgid "Türkçe"
+msgstr "Türkçe"
+
+msgctxt "#30516"
+msgid "Українська"
+msgstr "Українська"
+
+msgctxt "#30600"
+msgid "Legacy TheTVDB API key"
+msgstr "Klucz starszego API TheTVDB"
+
+msgctxt "#30612"
+msgid "Skip AniDB entries marked Movie"
+msgstr "Pomijaj pozycje typu Movie"

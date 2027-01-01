@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<addon id="metadata.tvshows.anidb.net.mod" name="AniDB.net – TV Shows" version="2.8.2" provider-name="EbonyBirch">
+  <requires>
+    <import addon="xbmc.metadata" version="2.1.0"/>
+  </requires>
+  <extension point="xbmc.metadata.scraper.tvshows" language="en" library="anidb.xml" cachepersistence="24:00"/>
+  <extension point="xbmc.addon.metadata">
+    <platform>all</platform>
+    <assets>
+      <icon>resources/art/icon.png</icon>
+      <fanart>resources/art/fanart.jpg</fanart>
+    </assets>
+    <license>GPL-3.0-only</license>
+    <summary lang="de_DE">AniDB-Scraper für Anime-Serien</summary>
+    <description lang="de_DE">Serien- und Episodendetails von AniDB sowie Grafiken von TheTVDB und auf Wunsch von TMDB abrufen.</description>
+    <summary lang="en_GB">AniDB scraper for anime series</summary>
+    <description lang="en_GB">Get series and episode details from AniDB, with artwork from TheTVDB and optionally TMDB.</description>
+    <summary lang="es_ES">Proveedor de información de AniDB para series de anime</summary>
+    <description lang="es_ES">Obtén datos de series y episodios de AniDB e imágenes de TheTVDB y, si lo deseas, de TMDB.</description>
+    <summary lang="es_MX">Proveedor de información de AniDB para series de anime</summary>
+    <description lang="es_MX">Obtén datos de series y episodios de AniDB e imágenes de TheTVDB y, si lo deseas, de TMDB.</description>
+    <summary lang="fr_CA">Fournisseur d’informations AniDB pour les séries d’animation japonaise</summary>
+    <description lang="fr_CA">Téléchargez les détails des séries et des épisodes sur AniDB et les illustrations sur TheTVDB et, au choix, sur TMDB.</description>
+    <summary lang="fr_FR">Fournisseur d’informations AniDB pour les séries d’animation japonaise</summary>
+    <description lang="fr_FR">Récupérez les détails des séries et des épisodes sur AniDB et les illustrations sur TheTVDB et, au choix, sur TMDB.</description>
+    <summary lang="it_IT">Scraper AniDB per serie anime</summary>
+    <description lang="it_IT">Scarica i dettagli di serie ed episodi da AniDB e le immagini da TheTVDB e, a scelta, da TMDB.</description>
+    <summary lang="ja_JP">アニメシリーズ用 AniDB スクレイパー</summary>
+    <description lang="ja_JP">AniDB からシリーズとエピソードの情報を取得し、TheTVDB と任意で TMDB から画像を取得します。</description>
+    <summary lang="pl_PL">Dostawca informacji o serialach anime z AniDB</summary>
+    <description lang="pl_PL">Pobieraj informacje o serialach i odcinkach z AniDB oraz grafiki z TheTVDB i opcjonalnie z TMDB.</description>
+    <summary lang="pt_BR">Provedor de informações do AniDB para séries de anime</summary>
+    <description lang="pt_BR">Busque dados de séries e episódios do AniDB e imagens do TheTVDB e, opcionalmente, do TMDB.</description>
+    <summary lang="pt_PT">Fornecedor de informações do AniDB para séries de anime</summary>
+    <description lang="pt_PT">Obtenha dados de séries e episódios do AniDB e imagens do TheTVDB e, opcionalmente, do TMDB.</description>
+  </extension>
+</addon>

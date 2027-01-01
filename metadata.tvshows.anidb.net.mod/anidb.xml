@@ -1,0 +1,2131 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<scraper framework="1.1">
+  <CreateSearchUrl clearbuffers="no" dest="4">
+    <RegExp conditional="Google" input="$$4" output="&lt;url gzip=&quot;yes&quot;&gt;http://www.google.com/search?q=site:anidb.net\1&amp;amp;filter=0&lt;/url&gt;" dest="4">
+      <RegExp input="$$1%20$$2" output="+\1" dest="4">
+        <expression clear="yes" repeat="yes">(?i)(?:%[a-f0-9]{2}|[!.()-])*([a-z0-9]+)?</expression>
+      </RegExp>
+      <expression clear="yes" noclean="1"/>
+    </RegExp>
+    <RegExp conditional="!Google" input="$$1" output="&lt;url gzip=&quot;yes&quot; cache=&quot;anidb-titles-270.xml&quot;&gt;$INFO[AnimeTitlesUrl]&lt;/url&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="18">
+        <expression clear="yes"/>
+      </RegExp>
+      <expression clear="yes"/>
+    </RegExp>
+    <RegExp input="" output="" dest="1">
+      <expression clear="yes"/>
+    </RegExp>
+    <RegExp input="$INFO[ClientId]:$INFO[ClientVersion]" dest="4" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;ClientId / ClientVersion&lt;/message&gt;&lt;/error&gt;">
+      <expression>^(?![a-zA-Z0-9_]+:[1-9][0-9]*$).*</expression>
+    </RegExp>
+  </CreateSearchUrl>
+  <NfoUrl dest="3">
+    <RegExp input="$$1" output="&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="3">
+      <expression>aid=(\d+)</expression>
+    </RegExp>
+    <RegExp input="$INFO[ClientId]:$INFO[ClientVersion]" dest="3" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;ClientId / ClientVersion&lt;/message&gt;&lt;/error&gt;">
+      <expression>^(?![a-zA-Z0-9_]+:[1-9][0-9]*$).*</expression>
+    </RegExp>
+  </NfoUrl>
+  <GetSearchResults clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;results&gt;\1&lt;/results&gt;" dest="4">
+      <RegExp conditional="Google" input="$$4" output="\1" dest="4">
+        <RegExp conditional="Google" input="$$1" output="&lt;chain function=&quot;GetGoogleResultsByID&quot;&gt;\1&lt;/chain&gt;" dest="4">
+          <expression clear="yes" repeat="yes">(?i)&lt;cite&gt;anidb\.net/perl-bin/animedb\.pl\?show=anime&amp;amp;aid=(\d+)&lt;/cite&gt;</expression>
+        </RegExp>
+        <RegExp conditional="Google" input="$$1" output="&lt;chain function=&quot;GetGoogleResultsByID&quot;&gt;\1&lt;/chain&gt;" dest="4+">
+          <expression repeat="yes">(?i)&lt;cite&gt;anidb\.net/a(\d+)&lt;/cite&gt;</expression>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp conditional="!Google" input="$$5" output="\1" dest="4">
+        <RegExp input="$$18" output="\1[^&lt;]*" dest="6">
+          <expression clear="yes" repeat="yes">(?i)([a-z0-9]+)(?:%[a-f0-9]{2}|[!.()-])*</expression>
+        </RegExp>
+        <RegExp input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5">
+          <expression clear="yes" repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="main"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp conditional="OfficialName" input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5+">
+          <expression repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="official"\s+xml:lang="$INFO[OfficialLanguage]"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp conditional="!OfficialName" input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5+">
+          <expression repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="official"\s+xml:lang="en"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5+">
+          <expression repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="syn"\s+xml:lang="x-jat"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp input="$$5" output="\1" dest="5">
+          <RegExp input="$$5" output="'\1" dest="5">
+            <expression clear="yes" repeat="yes" noclean="1">`?([^`]*)</expression>
+          </RegExp>
+          <expression noclean="1">'(.*)'</expression>
+        </RegExp>
+        <RegExp input="$$1" output="&lt;url function=&quot;ParseBackupTitles&quot; gzip=&quot;yes&quot; cache=&quot;anime-lists-backup-270.xml&quot;&gt;https://raw.githubusercontent.com/Anime-Lists/anime-lists/master/animetitles.xml&lt;/url&gt;" dest="5" conditional="TitleFallback">
+          <expression>(?is)\A(?!.*?&lt;anime\s+aid="\d+").*\Z</expression>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetSearchResults>
+  <GetGoogleResultsByID clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;results&gt;\1&lt;/results&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;url function=&quot;ParseGoogleResults&quot; gzip=&quot;yes&quot; cache=&quot;anidb-titles-270.xml&quot;&gt;$INFO[AnimeTitlesUrl]&lt;/url&gt;" dest="4">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetGoogleResultsByID>
+  <ParseGoogleResults clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;results&gt;\1&lt;/results&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="20">
+        <expression noclean="1" clear="yes">(?i)&lt;anime\s+aid="$$5"&gt;(.*?)&lt;/anime&gt;</expression>
+      </RegExp>
+      <RegExp input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4">
+        <expression clear="yes" repeat="yes" trim="1">(?i)&lt;title\s+type="main"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="OfficialName" input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4+">
+        <expression repeat="yes" trim="1">(?i)&lt;title\s+type="official"\s+xml:lang="$INFO[OfficialLanguage]"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="!OfficialName" input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4+">
+        <expression repeat="yes" trim="1">(?i)&lt;title\s+type="official"\s+xml:lang="en"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4+">
+        <expression repeat="yes" trim="1">(?i)&lt;title\s+type="syn"\s+xml:lang="x-jat"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$4" output="\1" dest="4">
+        <RegExp input="$$4" output="'\1" dest="4">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]*)</expression>
+        </RegExp>
+        <expression noclean="1">'(.*)'</expression>
+      </RegExp>
+      <RegExp input="$$20" output="&lt;url function=&quot;ParseGoogleResultsBackup&quot; gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;" dest="4">
+        <expression>^$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseGoogleResults>
+  <ParseGoogleResultsBackup clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;results&gt;\1&lt;/results&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="20">
+        <expression noclean="1" clear="yes">(?i)&lt;titles&gt;(.*?)&lt;/titles&gt;</expression>
+      </RegExp>
+      <RegExp input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4">
+        <expression clear="yes" repeat="yes" trim="1">(?i)&lt;title[^&gt;]*?type="main"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="OfficialName" input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4+">
+        <expression repeat="yes" trim="1">(?i)&lt;title\s+xml:lang="$INFO[OfficialLanguage]"\s+type="official"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="!OfficialName" input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4+">
+        <expression repeat="yes" trim="1">(?i)&lt;title\s+xml:lang="en"\s+type="official"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$20" output="&lt;entity&gt;&lt;title&gt;Google Search : A$$5 ~ \1&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$5.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$5&lt;/url&gt;&lt;id&gt;$$5&lt;/id&gt;&lt;year&gt;\2&lt;/year&gt;&lt;/entity&gt;" dest="4+">
+        <expression repeat="yes" trim="1">(?i)&lt;title\s+xml:lang="x-jat"\s+type="syn"[^&gt;]*&gt;([^&lt;]*?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$4" output="\1" dest="4">
+        <RegExp input="$$4" output="'\1" dest="4">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]*)</expression>
+        </RegExp>
+        <expression noclean="1">'(.*)'</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseGoogleResultsBackup>
+  <ParseBackupTitles clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;results&gt;\1&lt;/results&gt;" dest="4">
+      <RegExp input="$$5" output="\1" dest="4">
+        <RegExp input="$$18" output="\1[^&lt;]*" dest="6">
+          <expression clear="yes" repeat="yes">(?i)([a-z0-9]+)(?:%[a-f0-9]{2}|[!.()-])*</expression>
+        </RegExp>
+        <RegExp input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5">
+          <expression clear="yes" repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="main"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp conditional="OfficialName" input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5+">
+          <expression repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="official"\s+xml:lang="$INFO[OfficialLanguage]"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp conditional="!OfficialName" input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5+">
+          <expression repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="official"\s+xml:lang="en"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp input="$$1" output="&lt;entity&gt;&lt;title&gt;\2&lt;/title&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;&lt;id&gt;\1&lt;/id&gt;&lt;year&gt;\3&lt;/year&gt;&lt;language&gt;a\1&lt;/language&gt;&lt;/entity&gt;" dest="5+">
+          <expression repeat="yes" trim="2">&lt;anime aid="(\d+)"&gt;(?:[^&lt;]*&lt;title[^&lt;]+&lt;/title&gt;)*[^&lt;]*&lt;title\s+type="syn"\s+xml:lang="x-jat"[^&gt;]*&gt;([^&lt;]*$$6?(?:\(((?:19|20)\d\d)\))?)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp input="$$5" output="\1" dest="5">
+          <RegExp input="$$5" output="'\1" dest="5">
+            <expression clear="yes" repeat="yes" noclean="1">`?([^`]*)</expression>
+          </RegExp>
+          <expression noclean="1">'(.*)'</expression>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseBackupTitles>
+  <GetPersonalAnimeMapping clearbuffers="no" dest="3">
+    <RegExp input="" output="&lt;details&gt;&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="2">
+        <expression noclean="1"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetPersonalAnimeMapping>
+  <LoadAnimeMapping clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;&lt;!-- $$19 --&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="8">
+        <expression clear="yes" noclean="1">(?is)(&lt;anime\b(?=[^&gt;]*\banidbid="$$20")[^&gt;]*&gt;.*?&lt;/anime&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$2" output="\1" dest="8" conditional="PersonalAnimeMapping">
+        <expression noclean="1">(?is)(&lt;anime\b(?=[^&gt;]*\banidbid="$$20")[^&gt;]*&gt;.*?&lt;/anime&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="19">
+        <expression clear="yes">(?i)^[^&gt;]*\btvdbid="([^"]*)"</expression>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="18">
+        <expression clear="yes" noclean="1">(?i)(&lt;supplemental-info\s+replace="(?:true|yes)"&gt;.*?&lt;/supplemental-info&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="17">
+        <expression clear="yes" noclean="1">(?i)(&lt;supplemental-info(?!\s+replace="(?:true|yes)")[^&gt;]*&gt;.*?&lt;/supplemental-info&gt;)</expression>
+      </RegExp>
+      <RegExp input="-1" output="\1" dest="11">
+        <expression/>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="11">
+        <expression>(?i)defaulttvdbseason="([^"]*)"</expression>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="13">
+        <expression clear="yes">(?i)^[^&gt;]*\btmdbtv="([1-9]\d*)"</expression>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="14">
+        <expression clear="yes">(?i)^[^&gt;]*\btmdbid="([1-9]\d*(?:,[1-9]\d*)*)"</expression>
+      </RegExp>
+      <RegExp input="$$8" output="\1" dest="12">
+        <expression clear="yes">(?i)^[^&gt;]*\bimdbid="(tt\d+)"</expression>
+      </RegExp>
+      <RegExp input="$$12$$19$$13$$14:$INFO[TVDBArtwork]:$INFO[ExtraDetails]" output="&lt;url function=&quot;PrepareTVDBSearch&quot; gzip=&quot;yes&quot; cache=&quot;$$20.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$20&lt;/url&gt;" dest="8">
+        <expression clear="yes">^:(?:true:(?:true|false)|false:true)$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadAnimeMapping>
+  <GetDetails clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="error" dest="14">
+        <expression clear="yes">(?is)&lt;error\b[^&gt;]*&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="banned" dest="14">
+        <expression>(?is)&lt;error\b[^&gt;]*&gt;\s*banned\s*&lt;/error&gt;</expression>
+      </RegExp>
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="20">
+        <expression clear="yes">(?i)&lt;anime\s+id="(\d+)"</expression>
+      </RegExp>
+      <RegExp conditional="PersonalAnimeMapping" input="" output="&lt;url function=&quot;GetPersonalAnimeMapping&quot; cache=&quot;pers-anime-list.xml&quot;&gt;$INFO[PersonalAnimeMappingUrl]&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;url function=&quot;LoadAnimeMapping&quot; cache=&quot;anime-list.xml&quot;&gt;$INFO[AnimeMappingListUrl]&lt;/url&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetIDByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetTitleByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetOriginalTitleByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetStartDateByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp conditional="UseTags" input="" output="&lt;chain function=&quot;GetTagsByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp conditional="GetRatings" input="" output="&lt;chain function=&quot;GetRatingByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetGenresByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetPlotByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetCastByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetWritersByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetDirectorsByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetStudiosByIDChain&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;GetArt&quot;&gt;$$20&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;episodeguide&gt;&lt;url gzip=&quot;yes&quot; cache=&quot;$$20.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=$$20&lt;/url&gt;&lt;/episodeguide&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="$$1" output="" dest="8" conditional="ExcludeMovies">
+        <expression>(?is)&lt;type&gt;\s*Movie\s*&lt;/type&gt;</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+    <RegExp input="$$14" dest="3" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;AniDB API error&lt;/message&gt;&lt;/error&gt;">
+      <expression>^error$</expression>
+    </RegExp>
+    <RegExp input="$$14" dest="3" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;AniDB: Banned&lt;/message&gt;&lt;/error&gt;">
+      <expression>^banned$</expression>
+    </RegExp>
+  </GetDetails>
+  <GetIDByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;uniqueid type=&quot;anidb&quot; default=&quot;true&quot;&gt;$$1&lt;/uniqueid&gt;" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$19" output="&lt;uniqueid type=&quot;tvdb&quot;&gt;\1&lt;/uniqueid&gt;" dest="8+">
+        <expression>(\d+)</expression>
+      </RegExp>
+      <RegExp input="$$12" output="&lt;uniqueid type=&quot;imdb&quot;&gt;\1&lt;/uniqueid&gt;" dest="8+">
+        <expression>(tt\d+)</expression>
+      </RegExp>
+      <RegExp input="$$13" output="&lt;uniqueid type=&quot;tmdb&quot;&gt;\1&lt;/uniqueid&gt;" dest="8+">
+        <expression>^(\d+)</expression>
+      </RegExp>
+      <RegExp input="$$13:$$19:$$14" output="&lt;uniqueid type=&quot;tmdb&quot;&gt;\1&lt;/uniqueid&gt;" dest="8+">
+        <expression>^:(?![1-9]\d*:)[^:]*:([1-9]\d*)$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetIDByIDChain>
+  <GetTitleByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseTitle&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTitleByIDChain>
+  <ParseTitle clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="&lt;title&gt;\1&lt;/title&gt;" dest="6">
+        <expression clear="yes" trim="1">(?i)&lt;title.*?type="main"&gt;([^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="OfficialName" input="$$1" output="\1" dest="5">
+        <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="$INFO[OfficialLanguage]"\s+type="official"&gt;([^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="OfficialName" input="$$5" output="&lt;title&gt;\1&lt;/title&gt;" dest="6">
+        <expression noclean="1">(.+)</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="6">
+        <expression noclean="1">(?i)(&lt;title&gt;.*?&lt;/title&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="8">
+        <RegExp input="$$6" output="'\1" dest="6">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">'(.*)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseTitle>
+  <GetOriginalTitleByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseOriginalTitle&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetOriginalTitleByIDChain>
+  <ParseOriginalTitle clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp conditional="!OfficialName" input="$$1" output="&lt;originaltitle&gt;\1&lt;/originaltitle&gt;" dest="6">
+        <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="en"\s+type="official"&gt;([^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp conditional="OfficialName" input="$$1" output="&lt;originaltitle&gt;\1&lt;/originaltitle&gt;" dest="6">
+        <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="$INFO[OfficialLanguage]"\s+type="official"&gt;([^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="6">
+        <expression noclean="1">(?i)(&lt;originaltitle&gt;.*?&lt;/originaltitle&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="8">
+        <RegExp input="$$6" output="'\1" dest="6">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">'(.*)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseOriginalTitle>
+  <GetStartDateByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseStartDate&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetStartDateByIDChain>
+  <ParseStartDate clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="&lt;year&gt;\1&lt;/year&gt;" dest="6">
+        <expression clear="yes">(?i)&lt;startdate&gt;(\d{4})-?</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="6">
+        <expression noclean="1">(?i)(&lt;year&gt;.*?&lt;/year&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="8">
+        <expression clear="yes" noclean="1"/>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;premiered&gt;\1&lt;/premiered&gt;" dest="6">
+        <expression clear="yes">&lt;startdate&gt;(\d{4}-\d{2}-\d{2})&lt;/startdate&gt;</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="6">
+        <expression noclean="1">(?i)(&lt;premiered&gt;.*?&lt;/premiered&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="8+">
+        <expression noclean="1"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseStartDate>
+  <GetTagsByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp conditional="AddTagsToAll" input="$INFO[TagList]" output="&lt;tag&gt;\1&lt;/tag&gt;" dest="8">
+        <expression clear="yes" repeat="yes">([^;]+);?</expression>
+      </RegExp>
+      <RegExp conditional="SourceTags" input="$$5" output="\1" dest="8+">
+        <RegExp input="$$1" output="&lt;chain function=&quot;GetSpecificTagsByIDChain&quot;&gt;true|2609|\1|$INFO[SourcePrefix]|&lt;/chain&gt;" dest="5">
+          <expression clear="yes"/>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp conditional="LocationTags" input="$$5" output="\1" dest="8+">
+        <RegExp input="$$1" output="&lt;chain function=&quot;GetSpecificTagsByIDChain&quot;&gt;$INFO[PreciseLocation]|2613|\1|$INFO[LocationPrefix]|&lt;/chain&gt;" dest="5">
+          <expression clear="yes"/>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp conditional="AudienceTags" input="$$5" output="\1" dest="8+">
+        <RegExp input="$$1" output="&lt;chain function=&quot;GetSpecificTagsByIDChain&quot;&gt;true|2606|\1|$INFO[AudiencePrefix]|&lt;/chain&gt;" dest="5">
+          <expression clear="yes"/>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTagsByIDChain>
+  <GetSpecificTagsByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">^(true|false)\|</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes">^(?:true|false)\|(\d+)\|</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="7">
+        <expression clear="yes" noclean="1">^(?:true|false)\|(?:\d+)\|(?:\d+)\|(.*)\|$</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseSpecificTags&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression clear="yes">^(?:true|false)\|(?:\d+)\|(\d+)\|</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetSpecificTagsByIDChain>
+  <ParseSpecificTags clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <XSLT input="$$1" output="\1" dest="8">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:strip-space elements="*"/>
+          <xsl:key name="tagsbyparentid" match="tag" use="@parentid"/>
+          <xsl:variable name="topid">$$6</xsl:variable>
+          <xsl:template match="anime">
+            <xsl:for-each select="tags">
+              <xsl:call-template name="tagfilter">
+                <xsl:with-param name="tagid" select="$topid"/>
+              </xsl:call-template>
+            </xsl:for-each>
+          </xsl:template>
+          <xsl:template name="tagfilter">
+            <xsl:param name="tagid"/>
+            <xsl:for-each select="key('tagsbyparentid',$tagid)">
+              <xsl:if test="(not(key('tagsbyparentid',@id))) or ('$$5'='false')">
+                <tag>$$7<xsl:call-template name="Capitalize">
+                    <xsl:with-param name="text" select="concat(normalize-space(name),' ')"/>
+                  </xsl:call-template>
+                </tag>
+              </xsl:if>
+              <xsl:call-template name="tagfilter">
+                <xsl:with-param name="tagid" select="@id"/>
+              </xsl:call-template>
+            </xsl:for-each>
+          </xsl:template>
+          <xsl:template name="Capitalize">
+            <xsl:param name="text"/>
+            <xsl:variable name="current" select="substring-before($text, ' ')"/>
+            <xsl:variable name="next" select="substring-after($text, ' ')"/>
+            <xsl:variable name="Capcurrent" select="concat(translate(substring($current,1,1),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),substring($current,2,string-length($current)-1))"/>
+            <xsl:choose>
+              <xsl:when test="$next">
+                <xsl:value-of select="concat($Capcurrent,' ')"/>
+                <xsl:call-template name="Capitalize">
+                  <xsl:with-param name="text" select="$next"/>
+                </xsl:call-template>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:value-of select="$Capcurrent"/>
+              </xsl:otherwise>
+            </xsl:choose>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseSpecificTags>
+  <GetRatingByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseRating&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetRatingByIDChain>
+  <ParseRating clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$INFO[RatingType]" output="$$5" dest="6">
+        <RegExp input="$$1" output="\1;\2" dest="5">
+          <expression clear="yes">(?i)&lt;temporary.+?count="(\d+)"[^&gt;]*&gt;([^&lt;]+)&lt;/temporary&gt;</expression>
+        </RegExp>
+        <expression>Average</expression>
+      </RegExp>
+      <RegExp input="$INFO[RatingType]" output="$$5" dest="6">
+        <RegExp input="$$1" output="\1;\2" dest="5">
+          <expression clear="yes">(?i)&lt;permanent.+?count="(\d+)"[^&gt;]*&gt;([^&lt;]+)&lt;/permanent&gt;</expression>
+        </RegExp>
+        <expression>Weighted</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;votes&gt;\1&lt;/votes&gt;" dest="9">
+        <expression clear="yes">(\d+);.+</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="9">
+        <expression noclean="1">(?i)(&lt;votes&gt;.*?&lt;/votes&gt;)</expression>
+      </RegExp>
+      <RegExp conditional="!OldRatings" input="$$6" output="&lt;value&gt;\1&lt;/value&gt;" dest="7">
+        <expression clear="yes">\d+;(.+)</expression>
+      </RegExp>
+      <RegExp conditional="!OldRatings" input="$$18" output="&lt;value&gt;\1&lt;/value&gt;" dest="7">
+        <expression noclean="1">(?i)&lt;rating&gt;(.*?)&lt;/rating&gt;</expression>
+      </RegExp>
+      <RegExp conditional="!OldRatings" input="$$9$$7" output="&lt;ratings&gt;&lt;rating name=&quot;anidb&quot; default=&quot;true&quot;&gt;\1&lt;/rating&gt;&lt;ratings&gt;" dest="8">
+        <expression clear="yes" noclean="1">^(.+)$</expression>
+      </RegExp>
+      <RegExp conditional="OldRatings" input="$$6" output="&lt;rating&gt;\1&lt;/rating&gt;" dest="7">
+        <expression clear="yes">\d+;(.+)</expression>
+      </RegExp>
+      <RegExp conditional="OldRatings" input="$$18" output="\1" dest="7">
+        <expression noclean="1">(?i)(&lt;rating&gt;.*?&lt;/rating&gt;)</expression>
+      </RegExp>
+      <RegExp conditional="OldRatings" input="$$9$$7" output="\1" dest="8">
+        <expression clear="yes" noclean="1">^(.+)$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseRating>
+  <GetGenresByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseGenres&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetGenresByIDChain>
+  <ParseGenres clearbuffers="no" dest="4">
+    <RegExp input="$$7" output="\1" dest="4">
+      <RegExp input="" output="" dest="7">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <XSLT input="$$1" output="\1" dest="7">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:strip-space elements="*"/>
+          <xsl:key name="tagsbyparentid" match="tag" use="@parentid"/>
+          <xsl:variable name="elementsid">2611</xsl:variable>
+          <xsl:variable name="themesid">2607</xsl:variable>
+          <xsl:variable name="hentaiid">2615</xsl:variable>
+          <xsl:variable name="pornographyid">2848</xsl:variable>
+          <xsl:variable name="hentai" select="anime/tags/tag[@id=$hentaiid]"/>
+          <xsl:template match="anime">
+            <genres>
+              <xsl:for-each select="tags">
+                <xsl:call-template name="tagfilter">
+                  <xsl:with-param name="tagid" select="$elementsid"/>
+                  <xsl:with-param name="depth">1</xsl:with-param>
+                </xsl:call-template>
+                <xsl:call-template name="tagfilter">
+                  <xsl:with-param name="tagid" select="$themesid"/>
+                  <xsl:with-param name="depth">1</xsl:with-param>
+                </xsl:call-template>
+              </xsl:for-each>
+            </genres>
+          </xsl:template>
+          <xsl:template name="tagfilter">
+            <xsl:param name="tagid"/>
+            <xsl:param name="depth"/>
+            <xsl:for-each select="key('tagsbyparentid',$tagid)">
+              <xsl:if test="(@weight&gt;=$INFO[MinGenreWeight2]) and (@localspoiler='false')">
+                <genre>
+                  <xsl:copy-of select="@id|@parentid|@weight|@update"/>
+                  <xsl:attribute name="depth">
+                    <xsl:value-of select="$depth"/>
+                  </xsl:attribute>
+                  <xsl:call-template name="Capitalize">
+                    <xsl:with-param name="text" select="concat(normalize-space(name),' ')"/>
+                  </xsl:call-template>
+                </genre>
+              </xsl:if>
+              <xsl:if test="(@id!=$pornographyid) or ($hentai and ($INFO[AdultGenres]=1)) or ($INFO[AdultGenres]=2)">
+                <xsl:call-template name="tagfilter">
+                  <xsl:with-param name="tagid" select="@id"/>
+                  <xsl:with-param name="depth" select="$depth+1"/>
+                </xsl:call-template>
+              </xsl:if>
+            </xsl:for-each>
+          </xsl:template>
+          <xsl:template name="Capitalize">
+            <xsl:param name="text"/>
+            <xsl:variable name="current" select="substring-before($text, ' ')"/>
+            <xsl:variable name="next" select="substring-after($text, ' ')"/>
+            <xsl:variable name="Capcurrent" select="concat(translate(substring($current,1,1),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),substring($current,2,string-length($current)-1))"/>
+            <xsl:choose>
+              <xsl:when test="$next">
+                <xsl:value-of select="concat($Capcurrent,' ')"/>
+                <xsl:call-template name="Capitalize">
+                  <xsl:with-param name="text" select="$next"/>
+                </xsl:call-template>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:value-of select="$Capcurrent"/>
+              </xsl:otherwise>
+            </xsl:choose>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <!-- Build tag filters: $$9=ids to ignore, $$10=parentids to ignore -->
+      <!-- Always ignore these tag ids (General Lack Of Common Sense|Breaking The Fourth Wall|Absurdly Powerful Student Council|Parental Abandonment|Robot Helper|Alcohol) -->
+      <RegExp input="" output="~|2651|2654|5850|2910|760|2879|" dest="9">
+        <expression/>
+      </RegExp>
+      <!-- Always ignore these tag parentids (Slapstick|Magic|Alcohol) -->
+      <RegExp input="" output="~|2653|2094|2879|" dest="10">
+        <expression/>
+      </RegExp>
+      <!-- Prefer their child tags over these tags (Alien|Robot|Sports|Board Games|Card Games|The Arts|Music|School Life|Law And Order|Military) -->
+      <RegExp input="$$7" output="\1|" dest="9+">
+        <expression repeat="yes">(?i) parentid="(2202|2274|2881|2756|6191|2883|2794|2869|2885|36)"</expression>
+      </RegExp>
+      <!-- Prefer these tags over their child tags (Human Enhancement|Ecchi) -->
+      <RegExp input="$$7" output="\1|" dest="10+">
+        <expression repeat="yes">(?i) id="(2636|2856)"</expression>
+      </RegExp>
+      <!-- Ignore all child tags of Romance except Shoujo/Shounen Ai -->
+      <RegExp input="$$7" output="\1|" dest="9+">
+        <expression>(?i) id="(?!(?:2782"|2783"))(\d+)" parentid="2858"</expression>
+      </RegExp>
+      <!-- Ignore "Fantasy" if "High/Contemporary/Dark Fantasy" is present -->
+      <RegExp input="$$7" output="2849|" dest="9+">
+        <expression>(?i) id="(2647|2648|2649)"</expression>
+      </RegExp>
+      <!-- Ignore "Ninja" if "Martial Arts" is present -->
+      <RegExp input="$$7" output="2572|" dest="9+">
+        <expression>(?i) id="2282"</expression>
+      </RegExp>
+      <!-- Ignore "Magic" if "Super Power" or "Magical Girl" is present -->
+      <RegExp input="$$7" output="2094|" dest="9+">
+        <expression>(?i) id="(2623|2503)"</expression>
+      </RegExp>
+      <!-- Ignore "Super Power" if "Magical Girl" is present -->
+      <RegExp input="$$7" output="2623|" dest="9+">
+        <expression>(?i) id="2503"</expression>
+      </RegExp>
+      <!-- Ignore "Transforming Craft" if "Piloted Robot" is present -->
+      <RegExp input="$$7" output="2644|" dest="9+">
+        <expression>(?i) id="2645"</expression>
+      </RegExp>
+      <!-- Ignore "Space Travel" if "Space Opera" is present -->
+      <RegExp input="$$7" output="2639|" dest="9+">
+        <expression>(?i) id="5929"</expression>
+      </RegExp>
+      <XSLT input="$$7" output="\1" dest="8">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:template match="genres">
+            <genres>
+              <xsl:for-each select="genre">
+                <xsl:sort select="@weight" data-type="number" order="descending"/>
+                <!-- Higher weight = More relevant -->
+                <xsl:sort select="@depth" data-type="number" order="ascending"/>
+                <!-- Lower depth = More broad/genre-like -->
+                <xsl:sort select="translate(@update,'-','')" data-type="number" order="ascending"/>
+                <!-- Older date = Less volatile -->
+                <xsl:if test="(not(substring-before('$$10',concat('|',@parentid,'|')))) and                 (not(substring-before('$$9',concat('|',@id,'|'))))">
+                  <xsl:copy-of select="."/>
+                </xsl:if>
+              </xsl:for-each>
+            </genres>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <RegExp input="" output="" dest="7">
+        <expression clear="yes"/>
+      </RegExp>
+      <XSLT input="$$8" output="\1" dest="7">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:template match="genres">
+            <details>
+              <xsl:for-each select="genre">
+                <xsl:if test="position()&lt;=$INFO[GenreCount2]">
+                  <xsl:copy-of select="."/>
+                </xsl:if>
+              </xsl:for-each>
+            </details>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseGenres>
+  <GetPlotByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParsePlot&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetPlotByIDChain>
+  <ParsePlot clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="" output="" dest="6">
+        <expression clear="yes"/>
+      </RegExp>
+      <XSLT input="$$1" output="\1" dest="6">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:template match="anime">
+            <xsl:value-of select="description"/>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <!-- Plot filtering -->
+      <RegExp input="$$6" output="\1 " dest="6">
+        <!-- Replace tabs with spaces -->
+        <expression repeat="yes" noclean="1">([^\t]*)\t?</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1\2" dest="6">
+        <!-- Replace multiple spaces with a single space -->
+        <expression repeat="yes" noclean="1,2">([^\s]*)(?:(\s)\2*)?</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1\2" dest="6">
+        <!-- Replace multiple newlines with a single newline and remove indentations/asterisks -->
+        <expression repeat="yes" noclean="1,2">([^\r\n]*)(?:(\r?\n)[ \t\r\n]*)?</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="7">
+        <!-- Capture leading "source" line -->
+        <expression clear="yes" noclean="1">(?i)^\*\s*([^\r\n]*)[\r\n]+</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\2" dest="6">
+        <!-- Capture the rest -->
+        <expression noclean="1">(?i)^\*([^\r\n]*)[\r\n]+(.*)</expression>
+      </RegExp>
+      <RegExp conditional="KeepSource" input="$$6" output="$$6\n\n$$7" dest="6">
+        <!-- Move source to the end -->
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="6">
+        <!-- Remove leading spaces/asterisks -->
+        <expression noclean="1">^[\*\s]*(.*?)$</expression>
+      </RegExp>
+      <RegExp input="$$6 http://anidb.net/a666 []" output="\1\2" dest="6">
+        <!-- Replace internal links with just their text -->
+        <expression repeat="yes" noclean="1,2">(?i)(.*?)http://anidb.net/[^\s]+\s\[([^]]*)]</expression>
+      </RegExp>
+      <RegExp input="$$6 [url=][/url]" output="\1\2" dest="6">
+        <!-- Replace external links with just their text -->
+        <expression repeat="yes" noclean="1,2">(?i)(.*?)\[url=[^]]*]([^[]*)\[/url]</expression>
+      </RegExp>
+      <RegExp input="(?:quote from|quote|taken from|from the|from|source|by)" output="\1" dest="7">
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp input="(?:www)?\.?(?:ann|animenewsnetwork|animenfo|animnfo|myanimelist|animeondvd|animeacademy|mangaupdates|manga-updates|wikipedia|wiki|crunchyroll)(\.:)?(?:com|net|org)?:?" output="\1" dest="9">
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp input="$$6 [source]" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)(?:(\[)|(\()|\*)(?(2)[^]]|(?(3)[^)]|[^*]))*$$7(?(2)[^]]|(?(3)[^)]|[^*]))*(?(2)\]|(?(3)\)|\*))</expression>
+      </RegExp>
+      <RegExp input="$$6 [http://]" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)(?:(\[)|(\()|\*)\s*http://(?(2)[^]]|(?(3)[^)]|[^*]))*(?(2)\]|(?(3)\)|\*))</expression>
+      </RegExp>
+      <RegExp input="$$6 [animenewsnetwork]" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)(?:(\[)|(\()|\*)(?(2)[^]]|(?(3)[^)]|[^*]))*$$9(?(2)[^]]|(?(3)[^)]|[^*]))*(?(2)\]|(?(3)\)|\*))</expression>
+      </RegExp>
+      <RegExp input="$$6\nfrom animenewsnetwork\n" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)[\r\n]+$$7[: ]*[^\r\n]+</expression>
+      </RegExp>
+      <RegExp input="$$6\nfrom http://\n" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\r?\n[^\r\n]*$$7[: ]*http://[^\r\n]*</expression>
+      </RegExp>
+      <RegExp input="$$6\nann summary\n" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\r?\n[^\r\n]*$$9\s*(?:summary|description)[^\r\n]*</expression>
+      </RegExp>
+      <RegExp input="$$6\nhttp://\n" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\r?\n\s*http://[^\r\n\s]*</expression>
+      </RegExp>
+      <RegExp input="$$6\nanimenfo\n" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\r?\n\s*$$9\s*</expression>
+      </RegExp>
+      <RegExp input="$$6 [i][/i]" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\[i][^\[]*\[/i]</expression>
+      </RegExp>
+      <RegExp input="$$6\ndescription by\n" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\r?\n[\*-—]*\s*(?:(?:description|written) by)[^\r\n]*</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="6">
+        <expression repeat="yes" noclean="1">(?i)(.*?)\r?\n[~-—]\s+(?:translated and adapted|adapted and translated)[^\r\n]*cranston[^\r\n]*</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="6">
+        <expression noclean="1">(.*?)[\r\n]+note:.+$</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="6">
+        <expression noclean="1">(?:\r?\n)*(.*)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="'\1" dest="6">
+        <expression repeat="yes" noclean="1">`?([^`]+)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="6">
+        <expression noclean="1">'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;plot&gt;\1&lt;/plot&gt;" dest="8">
+        <expression clear="yes" noclean="1" trim="1"/>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="8">
+        <expression noclean="1">(?i)(&lt;plot&gt;.*?&lt;/plot&gt;)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParsePlot>
+  <GetCastByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseCast&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetCastByIDChain>
+  <ParseCast clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes" noclean="1">(?i)&lt;characters&gt;(.*?)&lt;/characters&gt;</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;thumb&gt;https://cdn.anidb.net/images/main/\2&lt;/thumb&gt;&lt;/actor&gt;" dest="7">
+        <expression clear="yes" repeat="yes">(?i)&lt;character.*?type="main character in"[^&gt;]*&gt;.*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;.*?&lt;seiyuu[^&gt;]*picture="([^"]*)"[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;.*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;actor&gt;&lt;name&gt;\2&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character.*?type="main character in"[^&gt;]*&gt;.*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;.*?&lt;seiyuu[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;.*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp conditional="SecondAsMain" input="$$6" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;thumb&gt;https://cdn.anidb.net/images/main/\2&lt;/thumb&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character.*?type="secondary cast in"[^&gt;]*&gt;.*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;.*?&lt;seiyuu[^&gt;]*picture="([^"]*)"[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;.*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp conditional="SecondAsMain" input="$$6" output="&lt;actor&gt;&lt;name&gt;\2&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character.*?type="secondary cast in"[^&gt;]*&gt;.*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;.*?&lt;seiyuu[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;.*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp conditional="AppearsInAsMain" input="$$6" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;thumb&gt;https://cdn.anidb.net/images/main/\2&lt;/thumb&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character.*?type="appears in"[^&gt;]*&gt;.*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;.*?&lt;seiyuu[^&gt;]*picture="([^"]*)"[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;.*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp conditional="AppearsInAsMain" input="$$6" output="&lt;actor&gt;&lt;name&gt;\2&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character.*?type="appears in"[^&gt;]*&gt;.*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;.*?&lt;seiyuu[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;.*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp input="$$17" output="\1" dest="7+">
+        <expression noclean="1" repeat="yes">(?i)(&lt;actor&gt;.*?&lt;/actor&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="7">
+        <expression noclean="1" repeat="yes">(?i)(&lt;actor&gt;.*?&lt;/actor&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$7" output="\1" dest="8">
+        <RegExp input="$$7" output="'\1" dest="7">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">'(.*)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseCast>
+  <GetWritersByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseWriters&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetWritersByIDChain>
+  <ParseWriters clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes" noclean="1">(?i)&lt;creators&gt;(.*?)&lt;/creators&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="&lt;credits&gt;\1&lt;/credits&gt;" dest="6">
+        <expression clear="yes" repeat="yes">(?i)&lt;name.*?type="(?:Original|Character)[^&gt;]*?&gt;(.*?)&lt;/name&gt;</expression>
+      </RegExp>
+      <RegExp input="$$17" output="\1" dest="6+">
+        <expression noclean="1" repeat="yes">(?i)(&lt;credits&gt;.*?&lt;/credits&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="6">
+        <expression noclean="1" repeat="yes">(?i)(&lt;credits&gt;.*?&lt;/credits&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="8">
+        <RegExp input="$$6" output="'\1" dest="6">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">'(.*)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseWriters>
+  <GetDirectorsByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseDirectors&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetDirectorsByIDChain>
+  <ParseDirectors clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes" noclean="1">(?i)&lt;creators&gt;(.*?)&lt;/creators&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="&lt;director&gt;\1&lt;/director&gt;" dest="6">
+        <expression clear="yes" repeat="yes">(?i)&lt;name.*?type="Direction"&gt;(.*?)&lt;/name&gt;</expression>
+      </RegExp>
+      <RegExp input="$$17" output="\1" dest="6+">
+        <expression noclean="1" repeat="yes">(?i)(&lt;director&gt;.*?&lt;/director&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="6">
+        <expression noclean="1" repeat="yes">(?i)(&lt;director&gt;.*?&lt;/director&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="8">
+        <RegExp input="$$6" output="'\1" dest="6">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">'(.*)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseDirectors>
+  <GetStudiosByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseStudios&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetStudiosByIDChain>
+  <ParseStudios clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes" noclean="1">(?i)&lt;creators&gt;(.*?)&lt;/creators&gt;</expression>
+      </RegExp>
+      <RegExp conditional="SingleStudio" input="$$7$$6$$10$$9" output="\1" dest="8">
+        <!-- "Animation work" studios has priority over "Work" studios below ($$10,$$9) -->
+        <RegExp input="$$5" output="&lt;studio&gt;\1&lt;/studio&gt;" dest="6">
+          <expression clear="yes" repeat="yes">(?i)&lt;name.*?type="Animation Work"&gt;([^&lt;]+)&lt;/name&gt;</expression>
+        </RegExp>
+        <RegExp input="$$17" output="\1" dest="6+">
+          <expression noclean="1" repeat="yes">(?i)(&lt;studio&gt;.*?&lt;/studio&gt;)</expression>
+        </RegExp>
+        <RegExp input="$$18" output="\1" dest="6">
+          <expression noclean="1" repeat="yes">(?i)(&lt;studio&gt;.*?&lt;/studio&gt;)</expression>
+        </RegExp>
+        <RegExp input="$$6" output="\1" dest="6">
+          <RegExp input="$$6" output="'\1" dest="6">
+            <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+          </RegExp>
+          <expression clear="yes" noclean="1">'(.*)</expression>
+        </RegExp>
+        <!-- These studios have priority before rest below or non-enumerated ones ($$6) -->
+        <RegExp input="$$6" output="\1" dest="7">
+          <expression clear="yes" noclean="1">(?i)(&lt;studio&gt;(?=A-1 Pictures&lt;|AIC&lt;|Bee Train&lt;|Bones&lt;|Brain's Base&lt;|Gainax&lt;|Gonzo&lt;|J\.C\.Staff&lt;|Kyoto Animation&lt;|Madhouse&lt;|Manglobe&lt;|Nomad&lt;|Production I\.G&lt;|Shaft&lt;|Studio Deen&lt;|Studio Pierrot&lt;|Sunrise&lt;|Xebec&lt;|ZEXCS&lt;)[^&lt;]+&lt;/studio&gt;)</expression>
+        </RegExp>
+        <RegExp input="$$6" output="\1" dest="7+">
+          <expression noclean="1">(?i)(&lt;studio&gt;(?=A-1 Pictures&lt;|ACGT&lt;|Actas&lt;|AIC A\.S\.T\.A&lt;|AIC Digital&lt;|AIC Plus\+&lt;|AIC Spirits&lt;|AIC&lt;|Ajia-dou&lt;|Animate Film&lt;|Anime Friend&lt;|Aquaplus&lt;|Arcturus&lt;|Arms&lt;|Artland&lt;|Artmic&lt;|Ashi Productions&lt;|Bee Train&lt;|Bones&lt;|Brain's Base&lt;|CoMix Wave Films&lt;|Daume&lt;|David Production&lt;|Diomedea&lt;|Doga Kobo&lt;|E&amp;G Films&lt;|G&amp;G Entertainment&lt;|G&amp;G Entertainmnt&lt;|Gainax&lt;|GK Entertainment&lt;|Gonzo&lt;|Group Tac&lt;|Hal Film Maker&lt;|Imagin&lt;|J\.C\.Staff&lt;|Karaku&lt;|Keyeast&lt;|Kyoto Animation&lt;|Madhouse&lt;|Manglobe&lt;|Nippon Animation&lt;|Nomad&lt;|OB Planning&lt;|OLM&lt;|Ordet&lt;|P\.A\. Works&lt;|Production I\.G&lt;|Radix Ace Entertainment&lt;|Radix&lt;|Satelight&lt;|Seven Arcs&lt;|Shaft&lt;|Studio 4C&lt;|Studio Barcelona&lt;|Studio Comet&lt;|Studio Deen&lt;|Studio Fantasia&lt;|Studio Ghibli&lt;|Studio Guts&lt;|Studio Hibari&lt;|Studio Izena&lt;|Studio Pierrot&lt;|Studio Rikka&lt;|Sunrise&lt;|Synergy Japan&lt;|SynergySP&lt;|Tatsunoko Production&lt;|Tezuka Productions&lt;|TMS Entertainment&lt;|Toei Animation&lt;|Toei Douga&lt;|Tokyo Movie&lt;|Trans Arts&lt;|Triangle Staff&lt;|Ufotable&lt;|White Fox&lt;|Xebec M2&lt;|Xebec&lt;|Yumeta Company&lt;|Zero G Room&lt;|ZEXCS&lt;)[^&lt;]+&lt;/studio&gt;)</expression>
+        </RegExp>
+        <!-- Same as above only for "Work" studios -->
+        <RegExp input="$$5" output="&lt;studio&gt;\1&lt;/studio&gt;" dest="9">
+          <expression clear="yes" repeat="yes">(?i)&lt;name.*?type="Work"&gt;([^&lt;]+)&lt;/name&gt;</expression>
+        </RegExp>
+        <RegExp input="$$9" output="\1" dest="9">
+          <RegExp input="$$9" output="'\1" dest="9">
+            <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+          </RegExp>
+          <expression clear="yes" noclean="1">'(.*)</expression>
+        </RegExp>
+        <RegExp input="$$9" output="\1" dest="10">
+          <expression clear="yes" noclean="1">(?i)(&lt;studio&gt;(?=A-1 Pictures&lt;|AIC&lt;|Bee Train&lt;|Bones&lt;|Brain's Base&lt;|Gainax&lt;|Gonzo&lt;|J\.C\.Staff&lt;|Kyoto Animation&lt;|Madhouse&lt;|Manglobe&lt;|Nomad&lt;|Production I\.G&lt;|Shaft&lt;|Studio Deen&lt;|Studio Pierrot&lt;|Sunrise&lt;|Xebec&lt;|ZEXCS&lt;)[^&lt;]+&lt;/studio&gt;)</expression>
+        </RegExp>
+        <RegExp input="$$9" output="\1" dest="10+">
+          <expression noclean="1">(?i)(&lt;studio&gt;(?=A-1 Pictures&lt;|ACGT&lt;|Actas&lt;|AIC A\.S\.T\.A&lt;|AIC Digital&lt;|AIC Plus\+&lt;|AIC Spirits&lt;|AIC&lt;|Ajia-dou&lt;|Animate Film&lt;|Anime Friend&lt;|Aquaplus&lt;|Arcturus&lt;|Arms&lt;|Artland&lt;|Artmic&lt;|Ashi Productions&lt;|Bee Train&lt;|Bones&lt;|Brain's Base&lt;|CoMix Wave Films&lt;|Daume&lt;|David Production&lt;|Diomedea&lt;|Doga Kobo&lt;|E&amp;G Films&lt;|G&amp;G Entertainment&lt;|G&amp;G Entertainmnt&lt;|Gainax&lt;|GK Entertainment&lt;|Gonzo&lt;|Group Tac&lt;|Hal Film Maker&lt;|Imagin&lt;|J\.C\.Staff&lt;|Karaku&lt;|Keyeast&lt;|Kyoto Animation&lt;|Madhouse&lt;|Manglobe&lt;|Nippon Animation&lt;|Nomad&lt;|OB Planning&lt;|OLM&lt;|Ordet&lt;|P\.A\. Works&lt;|Production I\.G&lt;|Radix Ace Entertainment&lt;|Radix&lt;|Satelight&lt;|Seven Arcs&lt;|Shaft&lt;|Studio 4C&lt;|Studio Barcelona&lt;|Studio Comet&lt;|Studio Deen&lt;|Studio Fantasia&lt;|Studio Ghibli&lt;|Studio Guts&lt;|Studio Hibari&lt;|Studio Izena&lt;|Studio Pierrot&lt;|Studio Rikka&lt;|Sunrise&lt;|Synergy Japan&lt;|SynergySP&lt;|Tatsunoko Production&lt;|Tezuka Productions&lt;|TMS Entertainment&lt;|Toei Animation&lt;|Toei Douga&lt;|Tokyo Movie&lt;|Trans Arts&lt;|Triangle Staff&lt;|Ufotable&lt;|White Fox&lt;|Xebec M2&lt;|Xebec&lt;|Yumeta Company&lt;|Zero G Room&lt;|ZEXCS&lt;)[^&lt;]+&lt;/studio&gt;)</expression>
+        </RegExp>
+        <!-- Only first studio is overtaken, order is result of joint $$7$$6$$10$$9 -->
+        <expression clear="yes" noclean="1">(&lt;studio&gt;.+?&lt;/studio&gt;)</expression>
+      </RegExp>
+      <RegExp conditional="!SingleStudio" input="$$7" output="\1" dest="8">
+        <!-- All studios found are overtaken -->
+        <RegExp input="$$5" output="&lt;studio&gt;\1&lt;/studio&gt;" dest="7">
+          <expression clear="yes" repeat="yes">(?i)&lt;name.*?type="Work"&gt;([^&lt;]+)&lt;/name&gt;</expression>
+        </RegExp>
+        <!-- But "Animation Work" has priority and if there is any then "Work" studios are overwritten -->
+        <RegExp input="$$5" output="&lt;studio&gt;\1&lt;/studio&gt;" dest="7">
+          <expression repeat="yes">(?i)&lt;name.*?type="Animation Work"&gt;([^&lt;]+)&lt;/name&gt;</expression>
+        </RegExp>
+        <RegExp input="$$17" output="\1" dest="7+">
+          <expression noclean="1" repeat="yes">(?i)(&lt;studio&gt;.*?&lt;/studio&gt;)</expression>
+        </RegExp>
+        <RegExp input="$$18" output="\1" dest="7">
+          <expression noclean="1" repeat="yes">(?i)(&lt;studio&gt;.*?&lt;/studio&gt;)</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseStudios>
+  <StartDelayLoop clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="`X" dest="11">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;DelayLoop&quot;&gt;run&lt;/chain&gt;" dest="8">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </StartDelayLoop>
+  <DelayLoop clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$11" output="&lt;chain function=&quot;DelayLoop&quot;&gt;run&lt;/chain&gt;" dest="4">
+        <RegExp input="$$10" output="\1" dest="11">
+          <RegExp input="$$11" output="\1`X" dest="10">
+            <expression>^((?:`(?!.*Z)){1,$INFO[DelayValue]}?)X$</expression>
+          </RegExp>
+          <RegExp input="$$11" output="\1Y" dest="10">
+            <expression>^((?:`(?!.*Z)){$INFO[DelayValue]})`X$</expression>
+          </RegExp>
+          <RegExp input="$$11" output="\1Y" dest="10">
+            <expression>^((?:`(?!.*Z)){1,$INFO[DelayValue]}?)`Y$</expression>
+          </RegExp>
+          <expression/>
+        </RegExp>
+        <expression clear="yes">``+</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </DelayLoop>
+  <GetArt clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="20">
+        <expression/>
+      </RegExp>
+      <RegExp conditional="PersonalAnimeMapping" input="" output="&lt;url function=&quot;GetPersonalAnimeMapping&quot; cache=&quot;pers-anime-list.xml&quot;&gt;$INFO[PersonalAnimeMappingUrl]&lt;/url&gt;" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="" output="&lt;url function=&quot;LoadAnimeMapping&quot; cache=&quot;anime-list.xml&quot;&gt;$INFO[AnimeMappingListUrl]&lt;/url&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;GetArtworkByIDChain&quot;&gt;\1&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetArt>
+  <ParseAniDBArtwork clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="&lt;thumb aspect=&quot;poster&quot;&gt;https://cdn.anidb.net/images/main/\1&lt;/thumb&gt;" dest="8">
+        <expression clear="yes">(?i)&lt;picture&gt;([^&lt;]+)&lt;/picture&gt;</expression>
+      </RegExp>
+      <RegExp input="$$17" output="\1" dest="8+">
+        <expression noclean="1" repeat="yes">(?i)(&lt;thumb aspect="poster"&gt;.*?&lt;/thumb&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$18" output="\1" dest="8">
+        <expression noclean="1" repeat="yes">(?i)(&lt;thumb aspect="poster"&gt;.*?&lt;/thumb&gt;)</expression>
+      </RegExp>
+      <RegExp conditional="Fanarts" input="$$18" output="\1" dest="16">
+        <expression noclean="1">(?i)&lt;fanart&gt;(.*)&lt;/fanart&gt;</expression>
+      </RegExp>
+      <RegExp input="$$17" output="\1" dest="16+" conditional="Fanarts">
+        <expression noclean="1">(?is)&lt;fanart&gt;(.*?)&lt;/fanart&gt;</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseAniDBArtwork>
+  <GetArtworkByIDChain clearbuffers="no" dest="3">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="" dest="16">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseAniDBArtwork&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="8">
+        <expression clear="yes">^(\d+)$</expression>
+      </RegExp>
+      <RegExp input="$INFO[OfficialLanguage]" output="\1" dest="5">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$5" output="|en" dest="5+">
+        <expression>^(?!en$).+</expression>
+      </RegExp>
+      <RegExp input="$$19:$INFO[TVDBArtwork]" output="&lt;chain function=&quot;GetTVDBArtById&quot;&gt;\1,fanart,$$5&lt;/chain&gt;" dest="8+" conditional="Fanarts">
+        <expression>^([1-9]\d*):true$</expression>
+      </RegExp>
+      <RegExp input="$$19:$INFO[TVDBArtwork]" output="&lt;chain function=&quot;GetTVDBArtById&quot;&gt;\1,poster,$$5&lt;/chain&gt;" dest="8+" conditional="TVDBArtwork">
+        <expression>^([1-9]\d*):true$</expression>
+      </RegExp>
+      <RegExp input="$$19:$INFO[TVDBArtwork]" output="&lt;chain function=&quot;GetTVDBArtById&quot;&gt;\1,season:$$11,$$5&lt;/chain&gt;" dest="8+" conditional="TVDBArtwork">
+        <expression>^([1-9]\d*):true$</expression>
+      </RegExp>
+      <RegExp input="$$19:$INFO[TVDBArtwork]" output="&lt;chain function=&quot;GetTVDBArtById&quot;&gt;\1,seasonwide:$$11,$$5&lt;/chain&gt;" dest="8+" conditional="TVDBArtwork">
+        <expression>^([1-9]\d*):true$</expression>
+      </RegExp>
+      <RegExp input="$$19:$INFO[TVDBArtwork]" output="&lt;chain function=&quot;GetTVDBArtById&quot;&gt;\1,series:$$11,$$5&lt;/chain&gt;" dest="8+" conditional="TVDBArtwork">
+        <expression>^([1-9]\d*):true$</expression>
+      </RegExp>
+      <RegExp input="$$13:$$19:$$14" output="&lt;chain function=&quot;MaybeTMDB&quot;&gt;\1&lt;/chain&gt;" dest="8+" conditional="Fanarts">
+        <expression>^([0-9]*:[a-zA-Z0-9 -]*:[0-9,]*)$</expression>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;ReturnFanart&quot;&gt;finish&lt;/chain&gt;" dest="8+" conditional="Fanarts">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetArtworkByIDChain>
+  <ParseTMDBArtwork clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="7">
+        <expression clear="yes" noclean="1">"backdrops"\s*:\s*\[([^\]]*)\]</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;thumb preview=&quot;https://image.tmdb.org/t/p/w780\1&quot;&gt;https://image.tmdb.org/t/p/original\1&lt;/thumb&gt;" dest="16+" conditional="Fanarts">
+        <expression repeat="yes">"file_path"\s*:\s*"(/[\w.\-]+)"</expression>
+      </RegExp>
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseTMDBArtwork>
+  <ReturnFanart clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$16" output="&lt;fanart&gt;\1&lt;/fanart&gt;" dest="8">
+        <expression clear="yes" noclean="1">(?s)(.*&lt;thumb\b.*&lt;/thumb&gt;.*)</expression>
+      </RegExp>
+      <RegExp input="$$16" output="&lt;thumb aspect=&quot;landscape&quot;&gt;\1&lt;/thumb&gt;" dest="8+" conditional="Landscape">
+        <expression repeat="yes" noclean="1">&lt;thumb\b[^&gt;]*&gt;\s*(https?://[^&lt;\s]+)\s*&lt;/thumb&gt;</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ReturnFanart>
+  <GetEpisodeList clearbuffers="yes" dest="4">
+    <RegExp input="$$8" output="&lt;episodeguide&gt;\1&lt;/episodeguide&gt;" dest="4">
+      <RegExp input="$$1" output="error" dest="14">
+        <expression clear="yes">(?is)&lt;error\b[^&gt;]*&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="banned" dest="14">
+        <expression>(?is)&lt;error\b[^&gt;]*&gt;\s*banned\s*&lt;/error&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="20">
+        <expression>&lt;anime id="(\d+)"</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes" noclean="1">(?i)&lt;characters&gt;.*?&lt;/characters&gt;.*?(&lt;episodes&gt;.*?&lt;/episodes&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6+">
+        <expression noclean="1">(?i)(&lt;episodes&gt;.*?&lt;/episodes&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="7">
+        <expression clear="yes" noclean="1">(?i)&lt;episodes&gt;(.*?)&lt;/episodes&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;\2&lt;/epnum&gt;&lt;season&gt;1&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8">
+        <expression clear="yes" repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="1"&gt;(\d+)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="2"&gt;s(\d+)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;10\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="3"&gt;c(\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;1\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="3"&gt;c(\d\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;20\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="4"&gt;t(\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;2\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="4"&gt;t(\d\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;30\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="5"&gt;p(\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;3\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="5"&gt;p(\d\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;40\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="6"&gt;o(\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;episode&gt;&lt;title&gt;\4&lt;/title&gt;&lt;url cache=&quot;$$20.xml&quot;&gt;\1&lt;/url&gt;&lt;epnum&gt;4\2&lt;/epnum&gt;&lt;season&gt;0&lt;/season&gt;&lt;id&gt;\1&lt;/id&gt;&lt;aired&gt;\3&lt;/aired&gt;&lt;/episode&gt;" dest="8+">
+        <expression repeat="yes">(?i)&lt;episode\s+id="(\d+)"[^&gt;]*&gt;\s*&lt;epno\s+type="6"&gt;o(\d\d)&lt;/epno&gt;\s*(?:&lt;length&gt;[^&lt;]*&lt;/length&gt;\s*)?(?:&lt;airdate&gt;([^&lt;]+)&lt;/airdate&gt;\s*)?(?:&lt;rating[^&gt;]*&gt;[^&lt;]*&lt;/rating&gt;\s*)?(?:&lt;title[^&gt;]*&gt;[^&lt;]*&lt;/title&gt;\s*)*?&lt;title xml:lang="en"&gt;([^&lt;]+)&lt;/title&gt;.*?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;StartDelayLoop&quot;&gt;run&lt;/chain&gt;" dest="8+">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+    <RegExp input="$$14" dest="4" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;AniDB API error&lt;/message&gt;&lt;/error&gt;">
+      <expression>^error$</expression>
+    </RegExp>
+    <RegExp input="$$14" dest="4" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;AniDB: Banned&lt;/message&gt;&lt;/error&gt;">
+      <expression>^banned$</expression>
+    </RegExp>
+  </GetEpisodeList>
+  <GetEpisodeDetails clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="error" dest="14">
+        <expression clear="yes">(?is)&lt;error\b[^&gt;]*&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="banned" dest="14">
+        <expression>(?is)&lt;error\b[^&gt;]*&gt;\s*banned\s*&lt;/error&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes" noclean="1">(?i)(&lt;episode id="$$3".*?&lt;/episode&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$3" output="&lt;uniqueid type=&quot;anidb&quot; default=&quot;true&quot;&gt;\1&lt;/uniqueid&gt;" dest="4">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;title&gt;\1&lt;/title&gt;" dest="4+">
+        <RegExp input="$$5" output="\1" dest="6">
+          <expression clear="yes" trim="1">(?i)&lt;title xml:lang="en"[^&gt;]*&gt;([^&lt;]+)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp input="$$5" output="\1" dest="8">
+          <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="$INFO[OfficialLanguage]"[^&gt;]*&gt;([^&lt;]+)&lt;/title&gt;</expression>
+        </RegExp>
+        <RegExp input="$$8" output="\1" dest="6">
+          <expression noclean="1">(.+)</expression>
+        </RegExp>
+        <RegExp input="$$6" output="'\1" dest="7">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression>'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$5" output="1-\1" dest="9">
+        <expression clear="yes">(?i)&lt;epno[^&gt;]*&gt;(\d+)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;s(\d+)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-10\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;c(\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-1\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;c(\d\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-20\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;t(\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-2\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;t(\d\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-30\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;p(\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-3\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;p(\d\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-40\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;o(\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$5" output="0-4\1" dest="9">
+        <expression>(?i)&lt;epno[^&gt;]*&gt;o(\d\d)&lt;/epno&gt;</expression>
+      </RegExp>
+      <RegExp input="$$9" output="\1" dest="19">
+        <expression clear="yes">(\d+)-\d+</expression>
+      </RegExp>
+      <RegExp input="$$9" output="\1" dest="18">
+        <expression clear="yes">\d+-(\d+)</expression>
+      </RegExp>
+      <RegExp input="$$19" output="&lt;season&gt;$$19&lt;/season&gt;&lt;episode&gt;$$18&lt;/episode&gt;" dest="4+">
+        <expression/>
+      </RegExp>
+      <RegExp input="$$19-$$18" output="&lt;displayseason&gt;2&lt;/displayseason&gt;&lt;displayepisode&gt;$$18&lt;/displayepisode&gt;" dest="4+">
+        <expression>0-\d{3}</expression>
+      </RegExp>
+      <RegExp conditional="SpecialsAtEnd" input="$$19-$$18" output="&lt;displayafterseason&gt;1&lt;/displayafterseason&gt;&lt;displayepisode&gt;$$18&lt;/displayepisode&gt;" dest="4+">
+        <expression>0-(?!\d{3})</expression>
+      </RegExp>
+      <RegExp conditional="!SpecialsAtEnd" input="$$19-$$18" output="&lt;displaybeforeseason&gt;1&lt;/displaybeforeseason&gt;&lt;displayepisode&gt;$$18&lt;/displayepisode&gt;" dest="4+">
+        <expression>0-(?!\d{3})</expression>
+      </RegExp>
+      <RegExp input="$$5" output="&lt;runtime&gt;\1&lt;/runtime&gt;" dest="4+">
+        <expression>(?i)&lt;length&gt;(\d+)&lt;/length&gt;</expression>
+      </RegExp>
+      <RegExp conditional="GetRatings" input="$$9" output="\1" dest="4+">
+        <RegExp conditional="!OldRatings" input="$$5" output="&lt;ratings&gt;&lt;rating name=&quot;anidb&quot; default=&quot;true&quot;&gt;&lt;votes&gt;\1&lt;/votes&gt;&lt;value&gt;\2&lt;/value&gt;&lt;/rating&gt;&lt;/ratings&gt;" dest="9">
+          <expression clear="yes">(?i)&lt;rating.+?votes="([^"]*)"[^&gt;]*&gt;([^&lt;]+)&lt;/rating&gt;</expression>
+        </RegExp>
+        <RegExp conditional="OldRatings" input="$$5" output="&lt;votes&gt;\1&lt;/votes&gt;&lt;rating&gt;\2&lt;/rating&gt;" dest="9">
+          <expression>(?i)&lt;rating.+?votes="([^"]*)"[^&gt;]*&gt;([^&lt;]+)&lt;/rating&gt;</expression>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp input="$$5" output="&lt;aired&gt;\1&lt;/aired&gt;" dest="4+">
+        <expression>(?i)&lt;airdate[^&gt;]*&gt;([^&lt;]+)&lt;/airdate&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes" noclean="1">(?i)&lt;characters&gt;(.*?)&lt;/characters&gt;</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;actor&gt;&lt;name&gt;\6&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;thumb&gt;https://cdn.anidb.net/images/main/\5&lt;/thumb&gt;&lt;/actor&gt;" dest="7">
+        <expression clear="yes" repeat="yes">(?i)&lt;character[^&gt;]*type="appears in"[^&gt;]*&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\1&gt;\s*)*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\3&gt;\s*)*?&lt;episodes[^&lt;]*[&gt;,]$$3[&lt;,][^/]*/episodes&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\4&gt;\s*)*?&lt;seiyuu[^&gt;]*picture="([^"]*)"[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\7&gt;\s*)*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;actor&gt;&lt;name&gt;\5&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character[^&gt;]*type="appears in"[^&gt;]*&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\1&gt;\s*)*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\3&gt;\s*)*?&lt;episodes[^&lt;]*[&gt;,]$$3[&lt;,][^/]*/episodes&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\4&gt;\s*)*?&lt;seiyuu[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\6&gt;\s*)*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp conditional="!SecondAsMain" input="$$6" output="&lt;actor&gt;&lt;name&gt;\6&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;thumb&gt;https://cdn.anidb.net/images/main/\5&lt;/thumb&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character[^&gt;]*type="secondary cast in"[^&gt;]*&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\1&gt;\s*)*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\3&gt;\s*)*?&lt;episodes[^&lt;]*[&gt;,]$$3[&lt;,][^/]*/episodes&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\4&gt;\s*)*?&lt;seiyuu[^&gt;]*picture="([^"]*)"[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\7&gt;\s*)*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp conditional="!SecondAsMain" input="$$6" output="&lt;actor&gt;&lt;name&gt;\5&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;/actor&gt;" dest="7+">
+        <expression repeat="yes">(?i)&lt;character[^&gt;]*type="secondary cast in"[^&gt;]*&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\1&gt;\s*)*?&lt;name&gt;([^&lt;]*)&lt;/name&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\3&gt;\s*)*?&lt;episodes[^&lt;]*[&gt;,]$$3[&lt;,][^/]*/episodes&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\4&gt;\s*)*?&lt;seiyuu[^&gt;]*&gt;([^&lt;]*)&lt;/seiyuu&gt;\s*(?:&lt;([^&gt;\s]+)[^&gt;]*&gt;[^&lt;]*&lt;/\6&gt;\s*)*?&lt;/character&gt;</expression>
+      </RegExp>
+      <RegExp input="$$7" output="\1" dest="4+">
+        <RegExp input="$$7" output="'\1" dest="7">
+          <expression clear="yes" repeat="yes" noclean="1">`?([^`]+)</expression>
+        </RegExp>
+        <expression noclean="1">'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes" noclean="1">(?i)&lt;creators&gt;(.*?)&lt;/creators&gt;</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;credits&gt;\1&lt;/credits&gt;" dest="4+">
+        <expression repeat="yes">(?i)&lt;name.*?type="(?:Original|Character)[^&gt;]*&gt;([^&lt;]*)&lt;/name&gt;</expression>
+      </RegExp>
+      <RegExp input="$$6" output="&lt;director&gt;\1&lt;/director&gt;" dest="4+">
+        <expression repeat="yes">(?i)&lt;name.*?type="Direction"&gt;([^&lt;]*)&lt;/name&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="20">
+        <expression clear="yes">(?i)&lt;anime id="(\d+)"</expression>
+      </RegExp>
+      <RegExp conditional="PersonalAnimeMapping" input="" output="&lt;url function=&quot;GetPersonalAnimeMapping&quot; cache=&quot;pers-anime-list.xml&quot;&gt;$INFO[PersonalAnimeMappingUrl]&lt;/url&gt;" dest="4+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="&lt;url function=&quot;GetEpisodeMapping&quot; cache=&quot;anime-list.xml&quot;&gt;$INFO[AnimeMappingListUrl]&lt;/url&gt;" dest="4+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="" dest="1">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="" output="" dest="2">
+        <expression clear="yes"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+    <RegExp input="$$14" dest="4" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;AniDB API error&lt;/message&gt;&lt;/error&gt;">
+      <expression>^error$</expression>
+    </RegExp>
+    <RegExp input="$$14" dest="4" output="&lt;error&gt;&lt;title&gt;AniDB&lt;/title&gt;&lt;message&gt;AniDB: Banned&lt;/message&gt;&lt;/error&gt;">
+      <expression>^banned$</expression>
+    </RegExp>
+  </GetEpisodeDetails>
+  <GetEpisodeMapping clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$2$$1" output="\1" dest="6">
+        <expression clear="yes" noclean="1">(?i)(&lt;anime\s+anidbid="$$20".*?&lt;/anime&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="7">
+        <expression clear="yes" noclean="1">(?i)(&lt;supplemental-episode-info\s+episode="$$18"\s*&gt;.*?&lt;/supplemental-episode-info&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$7" output="\1" dest="4">
+        <expression clear="yes" repeat="yes" noclean="1">(?i)(&lt;(title|runtime|aired|credits|director|plot|thumb)[^&gt;]*&gt;.*?&lt;/\2&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="7">
+        <expression clear="yes" noclean="1">(?i)(&lt;supplemental-episode-info\s+episode="all"\s*&gt;.*?&lt;/supplemental-episode-info&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$7" output="\1" dest="4+">
+        <expression repeat="yes" noclean="1">(?i)(&lt;(title|runtime|aired|credits|director|plot|thumb)[^&gt;]*&gt;.*?&lt;/\2&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="17">
+        <expression clear="yes">(?i)tvdbid="([^"]*)"</expression>
+      </RegExp>
+      <RegExp input="" output="false" dest="12">
+        <expression/>
+      </RegExp>
+      <RegExp input="$$6" output="true" dest="12">
+        <expression>(?i)defaulttvdbseason="a"</expression>
+      </RegExp>
+      <XSLT input="$$6" output="\1" dest="11">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:output indent="yes"/>
+          <xsl:strip-space elements="*"/>
+          <xsl:template match="anime">
+            <xsl:variable name="exactmatch" select="mapping-list/mapping[(@anidbseason=$$19) and (substring-after(.,';$$18-')!='')]"/>
+            <xsl:variable name="rangematch" select="mapping-list/mapping[(@anidbseason=$$19) and ((@start&lt;=$$18) and (@end&gt;=$$18))]"/>
+            <season>
+              <xsl:choose>
+                <xsl:when test="$exactmatch">
+                  <xsl:value-of select="$exactmatch/@tvdbseason"/>
+                </xsl:when>
+                <xsl:when test="$rangematch">
+                  <xsl:value-of select="$rangematch/@tvdbseason"/>
+                </xsl:when>
+                <xsl:when test="($$19=1) and (@defaulttvdbseason!='a')">
+                  <xsl:value-of select="@defaulttvdbseason"/>
+                </xsl:when>
+                <xsl:otherwise>$$19</xsl:otherwise>
+              </xsl:choose>
+            </season>
+            <episode>
+              <xsl:choose>
+                <xsl:when test="$exactmatch">
+                  <xsl:value-of select="substring-before(substring-after($exactmatch,';$$18-'),';')"/>
+                </xsl:when>
+                <xsl:when test="$rangematch">
+                  <xsl:value-of select="$$18+$rangematch/@offset"/>
+                </xsl:when>
+                <xsl:when test="($$19=1) and @episodeoffset">
+                  <xsl:value-of select="$$18+@episodeoffset"/>
+                </xsl:when>
+                <xsl:otherwise>$$18</xsl:otherwise>
+              </xsl:choose>
+            </episode>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <RegExp input="$$11" output="\1" dest="15">
+        <expression clear="yes">&lt;episode&gt;(\d+)(?:\+\d+)?&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$11" output="\1" dest="13">
+        <expression clear="yes">&lt;episode&gt;(?:\d+)(\+\d+)&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$11" output="\1" dest="16">
+        <expression>&lt;season&gt;(\d+)&lt;/season&gt;</expression>
+      </RegExp>
+      <RegExp input="$$13" output="|$$17:$$16x\1" dest="9">
+        <expression repeat="yes" clear="yes">\+(\d+)</expression>
+      </RegExp>
+      <RegExp input="$INFO[OfficialLanguage]" output="\1$$6" dest="5">
+        <RegExp input="en" output="|\1" dest="6">
+          <expression clear="yes">^(?!\Q$INFO[OfficialLanguage]\E$)(.*)$</expression>
+        </RegExp>
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp conditional="ExtraDetails" input="$$12" output="&lt;chain function=&quot;GetTVDBEpisodeIdByAiredEpisodeNumber&quot;&gt;$$17:$$16x$$15$$9,$INFO[OfficialLanguage]&lt;/chain&gt;&lt;chain function=&quot;GetTVDBEpisodePlotByAiredEpisodeNumber&quot;&gt;$$17:$$16x$$15$$9,$$5&lt;/chain&gt;&lt;chain function=&quot;GetTVDBEpisodeThumbnailsByAiredEpisodeNumber&quot;&gt;$$17:$$16x$$15$$9,en&lt;/chain&gt;" dest="4+">
+        <expression>false</expression>
+      </RegExp>
+      <RegExp conditional="ExtraDetails" input="$$12" output="&lt;chain function=&quot;GetTVDBEpisodeIdByAbsoluteEpisodeNumber&quot;&gt;$$17:$$15,$INFO[OfficialLanguage]&lt;/chain&gt;&lt;chain function=&quot;GetTVDBEpisodePlotByAbsoluteEpisodeNumber&quot;&gt;$$17:$$15,$$5&lt;/chain&gt;&lt;chain function=&quot;GetTVDBEpisodeThumbnailsByAbsoluteEpisodeNumber&quot;&gt;$$17:$$15,en&lt;/chain&gt;" dest="4+">
+        <expression>true</expression>
+      </RegExp>
+      <RegExp input="false" output="\1" dest="14">
+        <expression/>
+      </RegExp>
+      <RegExp conditional="SpecialsInside" input="$$5" output="\1" dest="4+">
+        <RegExp input="$$19" output="&lt;chain function=&quot;GetAniDBEpisodeDisplayNumbersByAiredEpisodeNumber&quot;&gt;$$20:$$17:$$16x$$15,$INFO[OfficialLanguage]&lt;/chain&gt;" dest="5">
+          <expression clear="yes">0</expression>
+        </RegExp>
+        <RegExp input="$$8" output="&lt;displayseason&gt;1&lt;/displayseason&gt;&lt;displayepisode&gt;\1&lt;/displayepisode&gt;" dest="5">
+          <RegExp input="$$6" output="\1" dest="7">
+            <expression clear="yes" noclean="1">(?i)(&lt;before&gt;.*?&lt;/before&gt;)</expression>
+          </RegExp>
+          <RegExp input="$$19-$$7" output="\1" dest="8">
+            <expression clear="yes">(?i)0-&lt;before&gt;[^&lt;]*;$$18-(\d+);[^&lt;]*&lt;/before&gt;</expression>
+          </RegExp>
+          <RegExp input="$$8" output="true" dest="14">
+            <expression>\d+</expression>
+          </RegExp>
+          <expression>(\d+)</expression>
+        </RegExp>
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp input="" output="" dest="1">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="" output="" dest="11">
+        <expression clear="yes"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetEpisodeMapping>
+  <GetEpisodeReverseMapping clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$2$$1" output="\1" dest="6">
+        <expression clear="yes" noclean="1">(?i)(&lt;anime\s+anidbid="$$10".*?&lt;/anime&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$6" output="true" dest="12">
+        <expression clear="yes">(?i)defaulttvdbseason="a"</expression>
+      </RegExp>
+      <RegExp input="$$6" output="\1" dest="17">
+        <expression clear="yes">(?i)tvdbid="(\d+)"</expression>
+      </RegExp>
+      <XSLT input="$$6" output="\1" dest="11">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:output indent="yes"/>
+          <xsl:strip-space elements="*"/>
+          <xsl:template match="anime">
+            <xsl:variable name="exactmatch" select="mapping-list/mapping[(@tvdbseason=$$16) and (substring-before(.,'-$$15;')!='')]"/>
+            <xsl:variable name="rangematch" select="mapping-list/mapping[(@tvdbseason=$$16) and ((@start&lt;=$$15-@offset) and (@end&gt;=$$15-@offset))]"/>
+            <season>
+              <xsl:choose>
+                <xsl:when test="$exactmatch">
+                  <xsl:value-of select="$exactmatch/@anidbseason"/>
+                </xsl:when>
+                <xsl:when test="$rangematch">
+                  <xsl:value-of select="$rangematch/@anidbseason"/>
+                </xsl:when>
+                <xsl:when test="@defaulttvdbseason=$$16">1</xsl:when>
+                <xsl:when test="@defaulttvdbseason='a'">a</xsl:when>
+                <xsl:otherwise/>
+              </xsl:choose>
+            </season>
+            <episode>
+              <xsl:choose>
+                <xsl:when test="$exactmatch">
+                  <xsl:value-of select="substring-after(substring-before($exactmatch,'-$$15;'),';')"/>
+                </xsl:when>
+                <xsl:when test="$rangematch">
+                  <xsl:value-of select="$$15-$rangematch/@offset"/>
+                </xsl:when>
+                <xsl:when test="(@defaulttvdbseason=$$16) and @episodeoffset">
+                  <xsl:value-of select="$$15-@episodeoffset"/>
+                </xsl:when>
+                <xsl:otherwise>$$15</xsl:otherwise>
+              </xsl:choose>
+            </episode>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <RegExp input="$$11" output="\1" dest="18">
+        <expression clear="yes">&lt;episode&gt;(\d+)&lt;/episode&gt;</expression>
+      </RegExp>
+      <RegExp input="$$11" output="\1" dest="19">
+        <expression>&lt;season&gt;(\d+|a)&lt;/season&gt;</expression>
+      </RegExp>
+      <RegExp input="$$19-$$18" output="&lt;displayseason&gt;1&lt;/displayseason&gt;&lt;displayepisode&gt;\1&lt;/displayepisode&gt;" dest="4">
+        <expression clear="yes">1-(\d+)</expression>
+      </RegExp>
+      <RegExp input="$$12-$$19-$$18" output="&lt;chain function=&quot;GetTVDBAbsoluteDisplayNumberByAiredEpisodeNumber&quot;&gt;$$17:$$16x$$18,en&lt;/chain&gt;" dest="4">
+        <expression>true-a-\d+</expression>
+      </RegExp>
+      <RegExp input="" output="" dest="11">
+        <expression clear="yes"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetEpisodeReverseMapping>
+  <GetTVDBAbsoluteDisplayNumberByAiredEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,(.+?)$</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;ParseTVDBAbsoluteDisplayNumber,episode-\1-\2x\3-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?airedSeason=\2&amp;amp;amp;airedEpisode=\3|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression>(\d+):(\d+)x(\d+),(?:\||,)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBAbsoluteDisplayNumberByAiredEpisodeNumber>
+  <ParseTVDBAbsoluteDisplayNumber dest="3">
+    <RegExp input="$$6" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="&lt;displayseason&gt;1&lt;/displayseason&gt;&lt;displayepisode&gt;\5&lt;/displayepisode&gt;" dest="6">
+        <expression clear="yes">"absoluteNumber":\s*?(?:((?!0,)\d+)|null),</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseTVDBAbsoluteDisplayNumber>
+  <GetTVDBEpisodeIdByAbsoluteEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,([^\|]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;ParseTVDBEpisodeId,episode-\1-a\2-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?absoluteNumber=\2|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression>(\d+):(\d+),</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBEpisodeIdByAbsoluteEpisodeNumber>
+  <GetTVDBEpisodeIdByAiredEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,([^\|]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;ParseTVDBEpisodeId,episode-\1-\2x\3-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?airedSeason=\2&amp;amp;amp;airedEpisode=\3|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression>(\d+):(\d+)x(\d+)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBEpisodeIdByAiredEpisodeNumber>
+  <ParseTVDBEpisodeId dest="3">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;uniqueid type=&quot;tvdb&quot;&gt;\1&lt;/uniqueid&gt;" dest="4">
+        <expression clear="yes">"id":(\d+),</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseTVDBEpisodeId>
+  <GetTVDBEpisodePlotByAbsoluteEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,([^\|]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes">,(.*)$</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadBuffer&quot;&gt;\1:\2,$$6&lt;/chain&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;LoadTVDBEpisodePlot,episode-\1-a\2-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?absoluteNumber=\2|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression clear="yes" repeat="yes">(\d+):(\d+)(?:\||,)</expression>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;OutputTVDBEpisodePlot&quot;&gt;&lt;/chain&gt;" dest="4+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="" dest="11">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBEpisodePlotByAbsoluteEpisodeNumber>
+  <GetTVDBEpisodePlotByAiredEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,([^\|]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes">,(.*)$</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadBuffer&quot;&gt;\1:\2x\3,$$6&lt;/chain&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;LoadTVDBEpisodePlot,episode-\1-\2x\3-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?airedSeason=\2&amp;amp;amp;airedEpisode=\3|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression clear="yes" repeat="yes">(\d+):(\d+)x(\d+)(?:\||,)</expression>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;OutputTVDBEpisodePlot&quot;&gt;&lt;/chain&gt;" dest="4+">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="" dest="11">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBEpisodePlotByAiredEpisodeNumber>
+  <LoadTVDBEpisodePlot dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$7" output="&lt;overview&gt;\1&lt;/overview&gt;" dest="11+">
+        <RegExp input="$$6\r" output="\1\n" dest="7">
+          <RegExp input="$$1" output="\1" dest="6">
+            <expression clear="yes" noclean="1">"overview":\s*?"(.*?)",\s*?"language"</expression>
+          </RegExp>
+          <expression clear="yes" repeat="yes" fixchars="1">(.*?)\\r</expression>
+        </RegExp>
+        <expression noclean="1">(?!^$)(.*)</expression>
+      </RegExp>
+      <RegExp input="$$10|" output="\1\2" dest="10">
+        <expression>^(\d+:\d+(?:x\d+)?,)[^|]+\|(.*$)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="$$5" dest="4">
+        <RegExp input="$$1" output="&lt;!-- $$10 --&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;LoadTVDBEpisodePlot,episode-$$6-$$7.json,https://api.thetvdb.com/episodes/$$6|accept-language=$$7&lt;/chain&gt;" dest="5">
+          <RegExp input="$$1" output="\1" dest="6">
+            <expression clear="yes">"id":\s*?(\d+),</expression>
+          </RegExp>
+          <RegExp input="$$10" output="\1" dest="7">
+            <expression clear="yes">^\d+:\d+(?:x\d+)?,([^|]+)(?:\||$)</expression>
+          </RegExp>
+          <expression clear="yes">"overview":\s*?null,\s*?"language"</expression>
+        </RegExp>
+        <expression clear="yes">^(?!\d+:\d+(?:x\d+)?,(?:(?:\|$)|$))</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadTVDBEpisodePlot>
+  <OutputTVDBEpisodePlot dest="3">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$5" output="&lt;plot&gt;\1&lt;/plot&gt;" dest="4">
+        <RegExp input="$$11" output="\1&#10;----&#10;&#10;" dest="5">
+          <expression repeat="yes" noclean="1" clear="yes">&lt;overview&gt;(.*?)&lt;/overview&gt;</expression>
+        </RegExp>
+        <RegExp input="$$5" output="\1" dest="5">
+          <expression noclean="1">(.+)
+----
+
+$</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">(.+)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </OutputTVDBEpisodePlot>
+  <GetTVDBEpisodeThumbnailsByAbsoluteEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,([^\|]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadBuffer&quot;&gt;\1&lt;/chain&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;ParseTVDBEpisodeThumbnails,episode-\1-a\2-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?absoluteNumber=\2|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression repeat="yes">(\d+):(\d+)(?:\||,)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBEpisodeThumbnailsByAbsoluteEpisodeNumber>
+  <GetTVDBEpisodeThumbnailsByAiredEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,([^\|]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadBuffer&quot;&gt;\1&lt;/chain&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;ParseTVDBEpisodeThumbnails,episode-\1-\2x\3-$$5.json,https://api.thetvdb.com/series/\1/episodes/query?airedSeason=\2&amp;amp;amp;airedEpisode=\3|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression repeat="yes">(\d+):(\d+)x(\d+)(?:\||,)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBEpisodeThumbnailsByAiredEpisodeNumber>
+  <ParseTVDBEpisodeThumbnails dest="3">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$5" output="&lt;thumb&gt;https://artworks.thetvdb.com/banners/\1&lt;/thumb&gt;" dest="4">
+        <RegExp input="$$1" output="\1" dest="5">
+          <expression clear="yes">"filename":\s*?"([^"]*)",</expression>
+        </RegExp>
+        <expression clear="yes">^(?:\/)?(.+)$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseTVDBEpisodeThumbnails>
+  <GetAniDBEpisodeDisplayNumbersByAiredEpisodeNumber dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes">,(.+?)$</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;chain function=&quot;LoadBuffer&quot;&gt;\1&lt;/chain&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;LoadTVDBEpisodeNumbers,episode-\2-\3x\4-$$5.json,https://api.thetvdb.com/series/\2/episodes/query?airedSeason=\3&amp;amp;amp;airedEpisode=\4|accept-language=$$5&lt;/chain&gt;" dest="4">
+        <expression clear="yes">(\d+):(\d+):(\d+)x(\d+)(?:\||,)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetAniDBEpisodeDisplayNumbersByAiredEpisodeNumber>
+  <LoadTVDBEpisodeNumbers dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;&lt;!-- $$15 - $$16 --&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="16">
+        <expression>"airsBeforeSeason":\s*?(?:((?!0,)\d+)|null),</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="15">
+        <expression>"airsBeforeEpisode":\s*?(?:((?!0,)\d+)|null),</expression>
+      </RegExp>
+      <RegExp input="" output="" dest="4">
+        <expression/>
+      </RegExp>
+      <RegExp conditional="PersonalAnimeMapping" input="$$15-$$16" output="&lt;url function=&quot;GetPersonalAnimeMapping&quot; cache=&quot;pers-anime-list.xml&quot;&gt;$INFO[PersonalAnimeMappingUrl]&lt;/url&gt;" dest="4">
+        <expression clear="yes">\d+-\d+</expression>
+      </RegExp>
+      <RegExp input="$$15-$$16" output="&lt;url function=&quot;GetEpisodeReverseMapping&quot; cache=&quot;anime-list.xml&quot;&gt;$INFO[AnimeMappingListUrl]&lt;/url&gt;" dest="4+">
+        <expression>\d+-\d+</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadTVDBEpisodeNumbers>
+  <PrepareTVDBSearch clearbuffers="no" dest="4">
+    <RegExp input="$$9" output="&lt;details&gt;&lt;url function=&quot;CheckTVDBResults&quot; cache=&quot;tvdb-s$$20-\1.xml&quot;&gt;http://www.thetvdb.com/api/GetSeries.php?seriesname=\1&lt;/url&gt;&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="\1" dest="5">
+        <expression clear="yes" trim="1">(?i)&lt;title.*?type="main"&gt;([^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="6">
+        <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="en"\s+type="official"&gt;((?!$$5&lt;)[^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="7">
+        <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="x-jat"\s+type="synonym"&gt;((?!$$5&lt;|$$6&lt;)[^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="8">
+        <expression clear="yes" trim="1">(?i)&lt;title\s+xml:lang="en"\s+type="synonym"&gt;((?!$$5&lt;|$$6&lt;|$$7&lt;)[^&lt;]+)&lt;/title&gt;</expression>
+      </RegExp>
+      <RegExp input="$$9" output="\1" dest="9">
+        <RegExp input="$$5" output="'\1" dest="9">
+          <expression clear="yes" repeat="yes">`?([^`]+)</expression>
+        </RegExp>
+        <expression>'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$9" output="\1%20" dest="9">
+        <expression repeat="yes">([a-zA-Z0-9'!-.]+)</expression>
+      </RegExp>
+      <RegExp input="$$9" output="\1" dest="9">
+        <expression noclean="1">(.+)%20</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1" dest="10">
+        <RegExp input="$$6" output="'\1" dest="10">
+          <expression clear="yes" repeat="yes">`?([^`]+)</expression>
+        </RegExp>
+        <expression>'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1%20" dest="10">
+        <expression repeat="yes">([a-zA-Z0-9'!-.]+)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="&lt;title&gt;\1&lt;/title&gt;" dest="16">
+        <expression clear="yes" noclean="1">(.+)%20</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1" dest="10">
+        <RegExp input="$$7" output="'\1" dest="10">
+          <expression clear="yes" repeat="yes">`?([^`]+)</expression>
+        </RegExp>
+        <expression>'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1%20" dest="10">
+        <expression repeat="yes">([a-zA-Z0-9'!-.]+)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="&lt;title&gt;\1&lt;/title&gt;" dest="10">
+        <expression clear="yes" noclean="1">(.+)%20</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1" dest="16+">
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp input="$$10" output="\1" dest="10">
+        <RegExp input="$$8" output="'\1" dest="10">
+          <expression clear="yes" repeat="yes">`?([^`]+)</expression>
+        </RegExp>
+        <expression>'(.*)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1%20" dest="10">
+        <expression repeat="yes">([a-zA-Z0-9'!-.]+)</expression>
+      </RegExp>
+      <RegExp input="$$10" output="&lt;title&gt;\1&lt;/title&gt;" dest="10">
+        <expression clear="yes" noclean="1">(.+)%20</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1" dest="16+">
+        <expression noclean="1"/>
+      </RegExp>
+      <RegExp conditional="Prequels" input="$$10" output="\1" dest="15">
+        <RegExp input="$$1" output="\1" dest="10">
+          <expression clear="yes">(?i)&lt;anime id="(\d+)" type="$INFO[AlternativePrequelLinkType]"&gt;</expression>
+        </RegExp>
+        <RegExp input="$$1" output="\1" dest="10">
+          <expression>(?i)&lt;anime id="(\d+)" type="Prequel"&gt;</expression>
+        </RegExp>
+        <expression clear="yes">(\d+)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </PrepareTVDBSearch>
+  <CheckTVDBResults clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$20" output="&lt;chain function=&quot;TVDBSearchLoop&quot;&gt;run&lt;/chain&gt;" dest="4">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$1" output="" dest="4">
+        <expression>(?i)&lt;seriesid&gt;(\d+)&lt;/seriesid&gt;</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="19">
+        <expression>(?i)&lt;seriesid&gt;(\d+)&lt;/seriesid&gt;</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </CheckTVDBResults>
+  <TVDBSearchLoop clearbuffers="no" dest="4">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$8" output="&lt;url function=&quot;CheckTVDBResults&quot; cache=&quot;tvdb-s$$20-\1.xml&quot;&gt;http://www.thetvdb.com/api/GetSeries.php?seriesname=\1&lt;/url&gt;" dest="5">
+        <RegExp input="$$16" output="\1" dest="8">
+          <expression clear="yes" noclean="1">(?i)&lt;title&gt;([^&lt;]+)&lt;/title&gt;</expression>
+        </RegExp>
+        <expression clear="yes" noclean="1">(.+)</expression>
+      </RegExp>
+      <RegExp conditional="Prequels" input="$$15" output="&lt;url function=&quot;PrepareTVDBSearch&quot; gzip=&quot;yes&quot; cache=&quot;\1.xml&quot;&gt;http://api.anidb.net:9001/httpapi?request=anime&amp;amp;client=$INFO[ClientId]&amp;amp;clientver=$INFO[ClientVersion]&amp;amp;protover=1&amp;amp;aid=\1&lt;/url&gt;" dest="6">
+        <expression clear="yes">(\d+)</expression>
+      </RegExp>
+      <RegExp input="$$5$$6" output="\1" dest="4">
+        <expression clear="yes" noclean="1">(?i)(&lt;url.*?&lt;/url&gt;)</expression>
+      </RegExp>
+      <RegExp input="$$16-$$4" output="\1" dest="16">
+        <expression noclean="1">(?i)&lt;title&gt;[^&lt;]+&lt;/title&gt;((?:&lt;title&gt;[^&lt;]+&lt;/title&gt;)*)-\Q$$5\E</expression>
+      </RegExp>
+      <RegExp input="$$15-$$4" output="\1" dest="20">
+        <expression>(\d+)-\Q$$6\E</expression>
+      </RegExp>
+      <RegExp input="$$4" output="\1" dest="15">
+        <expression>()\Q$$6\E</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </TVDBSearchLoop>
+  <LoadTVDBAPIKey dest="3" clearbuffers="no">
+    <RegExp input="" output="&lt;details&gt;&lt;/details&gt;" dest="3">
+      <!-- Legacy application key from scudlee metadata.common.anidb.net, also present in 1.3.2. Only use when the local override is empty. -->
+      <RegExp input="$INFO[TVDBKey]" output="\1" dest="20">
+        <expression clear="yes">^([A-Za-z0-9_-]+)$</expression>
+      </RegExp>
+      <RegExp input="$INFO[TVDBKey]" output="439DFEBA9D3059C6" dest="20">
+        <expression>^$</expression>
+      </RegExp>
+      <RegExp input="$INFO[TVDBArtwork]:$INFO[ExtraDetails]" output="" dest="20">
+        <expression>^false:false$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadTVDBAPIKey>
+  <GetTVDBToken dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="legacy" dest="3">
+        <expression/>
+      </RegExp>
+      <RegExp input="$INFO[TVDBKey]" output="override" dest="3">
+        <expression>.+</expression>
+      </RegExp>
+      <RegExp input="" output="&lt;url function=&quot;LoadTVDBToken&quot; post=&quot;yes&quot; cache=&quot;auth-280-$$3.json&quot;&gt;https://api.thetvdb.com/login?{&quot;apikey&quot;:&quot;$$20&quot;}|Content-Type=application/json&lt;/url&gt;" dest="4">
+        <expression/>
+      </RegExp>
+      <RegExp input="$$20" output="" dest="4">
+        <expression>^(?![A-Za-z0-9_-]+$).*</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBToken>
+  <LoadTVDBToken dest="3" clearbuffers="no">
+    <RegExp input="" output="&lt;details&gt;&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="19">
+        <expression>"token"\s*:\s*"([^"]+)"</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadTVDBToken>
+  <GetTVDBLogin dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="legacy" dest="3">
+        <expression/>
+      </RegExp>
+      <RegExp input="$INFO[TVDBKey]" output="override" dest="3">
+        <expression>.+</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseTVDBLogin&quot; post=&quot;yes&quot; cache=&quot;auth-280-$$3.json&quot;&gt;https://api.thetvdb.com/login?{&quot;apikey&quot;:&quot;$$20&quot;}|Content-Type=application/json&lt;/url&gt;" dest="4">
+        <RegExp input="$$1" output="\1" dest="5">
+          <expression clear="yes">^(.*?),</expression>
+        </RegExp>
+        <RegExp input="$$1" output="\1" dest="6">
+          <expression clear="yes">^.*?,(.*?),</expression>
+        </RegExp>
+        <RegExp input="$$1" output="\1" dest="7">
+          <expression clear="yes">^.*?,.*?,(.*?)$</expression>
+        </RegExp>
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$20" output="" dest="4">
+        <expression>^(?![A-Za-z0-9_-]+$).*</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBLogin>
+  <ParseTVDBLogin dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="&lt;url function=&quot;$$5&quot; cache=&quot;$$6&quot;&gt;$$7&amp;amp;Authorization=Bearer%20\1&lt;/url&gt;" dest="4">
+        <expression clear="yes">"token"\s*:\s*"([^"]+)"</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ParseTVDBLogin>
+  <LoadBuffer dest="3" clearbuffers="no">
+    <RegExp input="$$1" output="&lt;details&gt;&lt;!-- \1 loaded --&gt;&lt;/details&gt;" dest="3">
+      <RegExp input="$$1" output="\1" dest="10">
+        <expression clear="yes"/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadBuffer>
+  <GetTVDBArtById dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="" dest="4">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$11" output="&lt;chain function=&quot;LoadBuffer&quot;&gt;\1$$7&lt;/chain&gt;&lt;chain function=&quot;LoadTVDBAPIKey&quot;&gt;&lt;/chain&gt;&lt;chain function=&quot;GetTVDBLogin&quot;&gt;LoadTVDBArt,260-$$5-art-$$6-\1.json,https://api.thetvdb.com/series/$$5/images/query?keyType=$$6|accept-language=\1&lt;/chain&gt;" dest="4" conditional="TVDBArtwork">
+        <RegExp input="$$1" output="\1" dest="5">
+          <expression clear="yes">^(\d+)</expression>
+        </RegExp>
+        <RegExp input="$$1" output="\1" dest="6">
+          <expression>^\d+,([^\:,]+)</expression>
+        </RegExp>
+        <RegExp input="$$1" output="\1" dest="7">
+          <expression clear="yes">^\d+,[^\:,]+\:(\d+),</expression>
+        </RegExp>
+        <RegExp input="$$1" output="\1" dest="11">
+          <expression>^\d+,[^,]+,(.*)$</expression>
+        </RegExp>
+        <expression repeat="yes" clear="yes">([^|]+)</expression>
+      </RegExp>
+      <RegExp input="" output="&lt;chain function=&quot;OutputTVDBArt&quot;&gt;&lt;/chain&gt;" dest="4+" conditional="TVDBArtwork">
+        <expression/>
+      </RegExp>
+      <RegExp input="" output="" dest="12" conditional="TVDBArtwork">
+        <expression/>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </GetTVDBArtById>
+  <LoadTVDBArt dest="3" clearbuffers="no">
+    <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="$$10" output="\1" dest="5">
+        <expression clear="yes">(\d+)$</expression>
+      </RegExp>
+      <RegExp input="$$10" output="\1" dest="6">
+        <expression>^([^\d]+)</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;Banner&gt;&lt;id&gt;\1&lt;/id&gt;&lt;keyType&gt;\2&lt;/keyType&gt;&lt;subKey&gt;\3&lt;/subKey&gt;&lt;fileName&gt;\4&lt;/fileName&gt;&lt;resolution&gt;\5&lt;/resolution&gt;&lt;average&gt;\6&lt;/average&gt;&lt;language&gt;$$6&lt;/language&gt;&lt;SeasonBias&gt;$$5&lt;/SeasonBias&gt;&lt;/Banner&gt;" dest="12+">
+        <expression repeat="yes">\{(?=(?:[^{}\[\]]|\{[^{}\[\]]*\})*?"id"\s*:\s*(\d+))(?=(?:[^{}\[\]]|\{[^{}\[\]]*\})*?"keyType"\s*:\s*"(poster|series|seasonwide|season|fanart)")(?:(?=(?:[^{}\[\]]|\{[^{}\[\]]*\})*?"subKey"\s*:\s*"?([\w-]*)))?(?=(?:[^{}\[\]]|\{[^{}\[\]]*\})*?"fileName"\s*:\s*"(?:https?://artworks\.thetvdb\.com/)?/?(?:banners/)?((?![^"]*\.\.)[\w/.-]+)")(?:(?=(?:[^{}\[\]]|\{[^{}\[\]]*\})*?"resolution"\s*:\s*"([0-9xX]*)"))?(?:(?=[^{}\[\]]*"ratingsInfo"\s*:\s*\{[^{}\[\]]*?"average"\s*:\s*([0-9.]+)))?[^{}\[\]]*(?:\{[^{}\[\]]*\}[^{}\[\]]*)*\}</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;!-- $$6 \1 loaded --&gt;" dest="4">
+        <expression clear="yes">"keyType":\s*?"([^"]+)",</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </LoadTVDBArt>
+  <OutputTVDBArt dest="3" clearbuffers="no">
+    <RegExp input="$$3" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
+      <RegExp input="" output="" dest="3">
+        <expression/>
+      </RegExp>
+      <XSLT input="&lt;Banners&gt;$$12&lt;/Banners&gt;" output="\1" dest="3">
+        <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+          <xsl:output omit-xml-declaration="yes" indent="yes"/>
+          <xsl:strip-space elements="*"/>
+          <xsl:key name="BannersById" match="Banner" use="id"/>
+          <xsl:variable name="LanguageList" select="concat('|','$$11','|')"/>
+          <xsl:template match="Banners">
+            <xsl:if test="Banner[keyType='fanart']">
+              <xsl:apply-templates select="Banner[(keyType='fanart') and (generate-id()=generate-id(key('BannersById', id)[1]))]">
+                <xsl:sort data-type="number" order="ascending" select="string-length(substring-before($LanguageList,concat(language,'|')))"/>
+                <xsl:sort data-type="number" order="descending" select="average"/>
+              </xsl:apply-templates>
+            </xsl:if>
+            <xsl:apply-templates select="Banner[(keyType!='fanart') and (generate-id()=generate-id(key('BannersById', id)[1]))]">
+              <xsl:sort data-type="number" order="ascending" select="(1 * number(subKey='graphical'))                      +  (2 * number(subKey='text'))                      +  (3 * number(subKey='blank'))                      +  (4 * number(subKey=SeasonBias))                      +  (5 * number(subKey!=SeasonBias))"/>
+              <xsl:sort data-type="number" order="ascending" select="string-length(substring-before($LanguageList,concat(language,'|')))"/>
+              <xsl:sort data-type="number" order="descending" select="average"/>
+            </xsl:apply-templates>
+            <xsl:apply-templates select="Banner[((keyType='poster') or (keyType='series')) and (generate-id()=generate-id(key('BannersById', id)[1]))]" mode="allseasons"/>
+          </xsl:template>
+          <xsl:template match="Banner[keyType='fanart']">
+            <thumb>
+              <xsl:attribute name="dim">
+                <xsl:value-of select="resolution"/>
+              </xsl:attribute>
+              <xsl:text>https://artworks.thetvdb.com/banners/</xsl:text>
+              <xsl:value-of select="fileName"/>
+            </thumb>
+          </xsl:template>
+          <xsl:template match="Banner">
+            <thumb>
+              <xsl:attribute name="aspect">
+                <xsl:choose>
+                  <xsl:when test="(keyType='poster') or (keyType='season')">poster</xsl:when>
+                  <xsl:otherwise>banner</xsl:otherwise>
+                </xsl:choose>
+              </xsl:attribute>
+              <xsl:if test="(keyType='season') or (keyType='seasonwide')">
+                <xsl:attribute name="type">season</xsl:attribute>
+                <xsl:attribute name="originalseason">
+                  <xsl:value-of select="subKey"/>
+                </xsl:attribute>
+                <xsl:attribute name="season">
+                  <xsl:choose>
+                    <xsl:when test="(subKey=0)">0</xsl:when>
+                    <xsl:otherwise>1</xsl:otherwise>
+                  </xsl:choose>
+                </xsl:attribute>
+              </xsl:if>
+              <xsl:attribute name="language">
+                <xsl:value-of select="language"/>
+              </xsl:attribute>
+              <xsl:text>https://artworks.thetvdb.com/banners/</xsl:text>
+              <xsl:value-of select="fileName"/>
+            </thumb>
+            <xsl:if test="keyType='seasonwide'">
+              <thumb>
+                <xsl:attribute name="aspect">banner</xsl:attribute>
+                <xsl:attribute name="language">
+                  <xsl:value-of select="language"/>
+                </xsl:attribute>
+                <xsl:text>https://artworks.thetvdb.com/banners/</xsl:text>
+                <xsl:value-of select="fileName"/>
+              </thumb>
+            </xsl:if>
+          </xsl:template>
+          <xsl:template match="Banner" mode="allseasons">
+            <thumb>
+              <xsl:attribute name="aspect">
+                <xsl:choose>
+                  <xsl:when test="(keyType='poster')">poster</xsl:when>
+                  <xsl:otherwise>banner</xsl:otherwise>
+                </xsl:choose>
+              </xsl:attribute>
+              <xsl:attribute name="type">season</xsl:attribute>
+              <xsl:attribute name="season">-1</xsl:attribute>
+              <xsl:attribute name="language">
+                <xsl:value-of select="language"/>
+              </xsl:attribute>
+              <xsl:text>https://artworks.thetvdb.com/banners/</xsl:text>
+              <xsl:value-of select="fileName"/>
+            </thumb>
+          </xsl:template>
+        </xsl:stylesheet>
+      </XSLT>
+      <RegExp input="$$12" output="$$3" dest="16+">
+        <expression>&lt;keyType&gt;fanart&lt;/keyType&gt;</expression>
+      </RegExp>
+      <RegExp input="$$12" output="" dest="3">
+        <expression>&lt;keyType&gt;fanart&lt;/keyType&gt;</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </OutputTVDBArt>
+  <MaybeTMDB clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="" output="" dest="8">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$16" output="1" dest="9">
+        <expression clear="yes">&lt;thumb</expression>
+      </RegExp>
+      <RegExp input="" output="" dest="9" conditional="TMDBExtra">
+        <expression clear="yes"/>
+      </RegExp>
+      <RegExp input="$$9:$INFO[TMDBKey]:$$1" output="&lt;chain function=&quot;ResolveTMDB&quot;&gt;\1&lt;/chain&gt;" dest="8" conditional="UseTMDB">
+        <expression clear="yes">^:[0-9a-fA-F]{32}:(.*)$</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </MaybeTMDB>
+  <ResolveTMDB clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseTMDBArtwork&quot; cache=&quot;260-tv-\1.json&quot;&gt;https://api.themoviedb.org/3/tv/\1/images?api_key=$INFO[TMDBKey]&lt;/url&gt;" dest="8">
+        <expression clear="yes">^([1-9]\d*):</expression>
+      </RegExp>
+      <RegExp input="$$1" output="&lt;url function=&quot;FindTMDBShow&quot; cache=&quot;260-find-\1.json&quot;&gt;https://api.themoviedb.org/3/find/\1?external_source=tvdb_id&amp;amp;api_key=$INFO[TMDBKey]&lt;/url&gt;" dest="8+">
+        <expression>^:([1-9]\d*):</expression>
+      </RegExp>
+      <RegExp input="$$1" output="\1" dest="7">
+        <expression clear="yes">^:(?![1-9]\d*:)[^:]*:([\d,]+)$</expression>
+      </RegExp>
+      <RegExp input="$$7" output="&lt;url function=&quot;ParseTMDBArtwork&quot; cache=&quot;260-movie-\1.json&quot;&gt;https://api.themoviedb.org/3/movie/\1/images?api_key=$INFO[TMDBKey]&lt;/url&gt;" dest="8+">
+        <expression repeat="yes">(\d+)</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </ResolveTMDB>
+  <FindTMDBShow clearbuffers="no" dest="4">
+    <RegExp input="$$8" output="&lt;details&gt;\1&lt;/details&gt;" dest="4">
+      <RegExp input="$$1" output="&lt;url function=&quot;ParseTMDBArtwork&quot; cache=&quot;260-tv-\1.json&quot;&gt;https://api.themoviedb.org/3/tv/\1/images?api_key=$INFO[TMDBKey]&lt;/url&gt;" dest="8">
+        <expression clear="yes">"tv_results"\s*:\s*\[\s*\{[^{}]*?"id"\s*:\s*([1-9]\d*)\s*[,}]</expression>
+      </RegExp>
+      <expression noclean="1"/>
+    </RegExp>
+  </FindTMDBShow>
+</scraper>
