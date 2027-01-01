@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<addon id="metadata.movies.anidb.net.mod" name="AniDB.net – Movies" version="2.8.2" provider-name="EbonyBirch">
+  <requires>
+    <import addon="xbmc.metadata" version="2.1.0"/>
+    <import addon="plugin.video.youtube" version="4.0.0" optional="true"/>
+  </requires>
+  <extension point="xbmc.metadata.scraper.movies" language="en" library="anidb.xml" cachepersistence="24:00"/>
+  <extension point="xbmc.addon.metadata">
+    <platform>all</platform>
+    <assets>
+      <icon>resources/art/icon.png</icon>
+      <fanart>resources/art/fanart.jpg</fanart>
+    </assets>
+    <license>GPL-3.0-only</license>
+    <summary lang="de_DE">AniDB-Scraper für Anime-Filme</summary>
+    <description lang="de_DE">Filmdaten von AniDB, Sammlungen von Anime-Lists und optional Bilder, Altersfreigaben und Trailer von TMDB abrufen.</description>
+    <summary lang="en_GB">AniDB scraper for anime films</summary>
+    <description lang="en_GB">Get anime films from AniDB, collections from Anime-Lists and optional artwork, certifications and trailers from TMDB.</description>
+    <summary lang="es_ES">Información de AniDB para películas de anime</summary>
+    <description lang="es_ES">Obtén datos de AniDB, colecciones de Anime-Lists y, opcionalmente, imágenes, clasificaciones y tráileres de TMDB.</description>
+    <summary lang="es_MX">Información de AniDB para películas de anime</summary>
+    <description lang="es_MX">Obtén datos de AniDB, colecciones de Anime-Lists y, opcionalmente, imágenes, clasificaciones y tráileres de TMDB.</description>
+    <summary lang="fr_CA">Informations AniDB pour les films d’animation japonaise</summary>
+    <description lang="fr_CA">Récupérez les films sur AniDB, les sagas sur Anime-Lists et, au choix, les images, classifications et bandes-annonces sur TMDB.</description>
+    <summary lang="fr_FR">Informations AniDB pour les films d’animation japonaise</summary>
+    <description lang="fr_FR">Récupérez les films sur AniDB, les sagas sur Anime-Lists et, au choix, les images, classifications et bandes-annonces sur TMDB.</description>
+    <summary lang="it_IT">Scraper AniDB per film anime</summary>
+    <description lang="it_IT">Scarica dati da AniDB, raccolte da Anime-Lists e, a scelta, immagini, limiti di età e trailer da TMDB.</description>
+    <summary lang="ja_JP">アニメ映画用 AniDB スクレイパー</summary>
+    <description lang="ja_JP">AniDB の映画情報と Anime-Lists のコレクションを取得します。TMDB の画像、年齢区分、予告編も利用できます。</description>
+    <summary lang="pl_PL">Dostawca informacji o filmach anime z AniDB</summary>
+    <description lang="pl_PL">Pobieraj dane filmów z AniDB, kolekcje z Anime-Lists oraz opcjonalnie grafiki, klasyfikacje wiekowe i zwiastuny z TMDB.</description>
+    <summary lang="pt_BR">Informações do AniDB para filmes de anime</summary>
+    <description lang="pt_BR">Obtenha dados do AniDB, coleções de Anime-Lists e, opcionalmente, imagens, classificações etárias e trailers do TMDB.</description>
+    <summary lang="pt_PT">Informações do AniDB para filmes de anime</summary>
+    <description lang="pt_PT">Obtenha dados do AniDB, coleções de Anime-Lists e, opcionalmente, imagens, classificações etárias e trailers do TMDB.</description>
+  </extension>
+</addon>

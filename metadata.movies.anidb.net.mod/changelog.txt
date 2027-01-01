@@ -1,0 +1,22 @@
+# 2.8.2
+
+- Move both add-ons’ icons and fanart to resources/art/ so Kodi loads fresh artwork after upgrades.
+
+# 2.8.1
+
+- Rename the providers to AniDB.net – TV Shows and AniDB.net – Movies.
+- Keep existing add-on IDs and source settings.
+- Add separate Mount Fuji icons and 4K fanart for TV shows and movies.
+- Keep contributor credits in the README and remove the unsupported manifest element.
+- Normalize LICENSE.txt to Unix line endings.
+
+# 2.8.0
+
+- Build the Movies and TV Shows providers from shared XML and 11 locale catalogues.
+- Add standalone movie metadata, collection overrides, optional TMDB images,
+  regional certifications and YouTube trailer links.
+- Add optional AniDB type checks after title selection.
+- Retain scudlee's built-in TheTVDB key and allow a local override.
+- Keep existing provider IDs and the TV 2.7.0 artwork and episode handling.
+
+See tvshows/history.txt in the source tree for earlier TV releases.
