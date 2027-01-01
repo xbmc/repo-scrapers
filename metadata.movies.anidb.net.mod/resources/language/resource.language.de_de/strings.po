@@ -1,0 +1,312 @@
+# Kodi Media Center language file
+# Addon Name: AniDB.net – Movies
+# Addon id: metadata.movies.anidb.net.mod
+# Addon Provider: EbonyBirch
+msgid ""
+msgstr ""
+"Project-Id-Version: AniDB.net 2.8.2\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Use Google Search"
+msgstr "Google-Suche verwenden"
+
+msgctxt "#30001"
+msgid "Title list URL"
+msgstr "URL der Titelliste"
+
+msgctxt "#30002"
+msgid "Mapping list URL"
+msgstr "URL der Zuordnungsliste"
+
+msgctxt "#30003"
+msgid "Use custom mappings"
+msgstr "Eigene Zuordnungen verwenden"
+
+msgctxt "#30004"
+msgid "Custom mapping URL"
+msgstr "URL der eigenen Zuordnungen"
+
+msgctxt "#30006"
+msgid "Delay loop factor (not seconds)"
+msgstr "Verzögerungsfaktor (keine Sekunden)"
+
+msgctxt "#30100"
+msgid "Prefer official titles"
+msgstr "Offizielle Titel bevorzugen"
+
+msgctxt "#30101"
+msgid "Preferred metadata language"
+msgstr "Bevorzugte Metadatensprache"
+
+msgctxt "#30104"
+msgid "List only one animation studio"
+msgstr "Nur ein Animationsstudio anzeigen"
+
+msgctxt "#30107"
+msgid "Include supporting roles in the main cast"
+msgstr "Nebenrollen zur Hauptbesetzung zählen"
+
+msgctxt "#30108"
+msgid "Minimum genre weight"
+msgstr "Mindestgewichtung der Genres"
+
+msgctxt "#30109"
+msgid "Maximum number of genres"
+msgstr "Maximale Anzahl an Genres"
+
+msgctxt "#30110"
+msgid "Rating type"
+msgstr "Bewertungsart"
+
+msgctxt "#30111"
+msgid "Use tags"
+msgstr "Schlagwörter verwenden"
+
+msgctxt "#30112"
+msgid "Automatically tag all movies"
+msgstr "Alle Filme automatisch verschlagworten"
+
+msgctxt "#30113"
+msgid "Tags (separate with semicolons)"
+msgstr "Schlagwörter (mit Semikolon trennen)"
+
+msgctxt "#30117"
+msgid "Tag by source material"
+msgstr "Schlagwörter zur Vorlage hinzufügen"
+
+msgctxt "#30118"
+msgid "Source tag prefix"
+msgstr "Präfix für Vorlagen"
+
+msgctxt "#30119"
+msgid "Tag by location"
+msgstr "Schlagwörter zu Schauplätzen hinzufügen"
+
+msgctxt "#30120"
+msgid "Location tag prefix"
+msgstr "Präfix für Schauplätze"
+
+msgctxt "#30121"
+msgid "Include adult genres"
+msgstr "Genres für Erwachsene einbeziehen"
+
+msgctxt "#30122"
+msgid "Never"
+msgstr "Nie"
+
+msgctxt "#30123"
+msgid "Only for titles rated 18+"
+msgstr "Nur bei Titeln ab 18"
+
+msgctxt "#30124"
+msgid "Always"
+msgstr "Immer"
+
+msgctxt "#30125"
+msgid "Use only the most specific locations"
+msgstr "Nur die genauesten Ortsangaben verwenden"
+
+msgctxt "#30126"
+msgid "Tag by target audience"
+msgstr "Schlagwörter zur Zielgruppe hinzufügen"
+
+msgctxt "#30127"
+msgid "Audience tag prefix"
+msgstr "Präfix für Zielgruppen"
+
+msgctxt "#30128"
+msgid "Keep the source credit in the plot"
+msgstr "Quellenangabe in der Handlung behalten"
+
+msgctxt "#30129"
+msgid "Fetch ratings"
+msgstr "Bewertungen abrufen"
+
+msgctxt "#30130"
+msgid "Use the rating format from before Kodi 17"
+msgstr "Bewertungsformat vor Kodi 17 verwenden"
+
+msgctxt "#30300"
+msgid "General"
+msgstr "Allgemein"
+
+msgctxt "#30301"
+msgid "Titles & cast"
+msgstr "Titel und Besetzung"
+
+msgctxt "#30302"
+msgid "Genres, ratings & tags"
+msgstr "Genres, Bewertungen und Tags"
+
+msgctxt "#30304"
+msgid "Artwork"
+msgstr "Grafiken"
+
+msgctxt "#30305"
+msgid "TMDB"
+msgstr "TMDB"
+
+msgctxt "#30306"
+msgid "Use TMDB for movie extras"
+msgstr "Zusätzliche Filmdaten von TMDB abrufen"
+
+msgctxt "#30307"
+msgid "TMDB API key (v3)"
+msgstr "TMDB-API-Schlüssel (v3)"
+
+msgctxt "#30308"
+msgid "Also offer fanart as landscape images"
+msgstr "Fanart auch als Querformatbilder anbieten"
+
+msgctxt "#30310"
+msgid "Enter your 32-character TMDB v3 API key. Leave blank to skip TMDB. The key is visible in settings and may appear in logs."
+msgstr "32-stelligen TMDB-API-Schlüssel (v3) eingeben. Leer lassen, um TMDB zu überspringen. Der Schlüssel ist in den Einstellungen sichtbar und kann im Protokoll stehen."
+
+msgctxt "#30311"
+msgid "Enable movie fanart"
+msgstr "Film-Fanart aktivieren"
+
+msgctxt "#30400"
+msgid "Advanced"
+msgstr "Erweitert"
+
+msgctxt "#30401"
+msgid "AniDB client ID"
+msgstr "AniDB-Client-ID"
+
+msgctxt "#30402"
+msgid "AniDB client version"
+msgstr "AniDB-Clientversion"
+
+msgctxt "#30406"
+msgid "Average"
+msgstr "Durchschnitt"
+
+msgctxt "#30407"
+msgid "Weighted average"
+msgstr "Gewichteter Durchschnitt"
+
+msgctxt "#30408"
+msgid "Try Anime-Lists if the title feed is invalid"
+msgstr "Bei ungültiger Titelliste Anime-Lists versuchen"
+
+msgctxt "#30409"
+msgid "Include occasional cast members"
+msgstr "Gastrollen einbeziehen"
+
+msgctxt "#30500"
+msgid "English"
+msgstr "English"
+
+msgctxt "#30501"
+msgid "Deutsch"
+msgstr "Deutsch"
+
+msgctxt "#30502"
+msgid "Français"
+msgstr "Français"
+
+msgctxt "#30503"
+msgid "Italiano"
+msgstr "Italiano"
+
+msgctxt "#30504"
+msgid "Čeština"
+msgstr "Čeština"
+
+msgctxt "#30505"
+msgid "Slovenčina"
+msgstr "Slovenčina"
+
+msgctxt "#30506"
+msgid "Magyar"
+msgstr "Magyar"
+
+msgctxt "#30507"
+msgid "Polski"
+msgstr "Polski"
+
+msgctxt "#30508"
+msgid "Русский"
+msgstr "Русский"
+
+msgctxt "#30509"
+msgid "日本語"
+msgstr "日本語"
+
+msgctxt "#30510"
+msgid "中文"
+msgstr "中文"
+
+msgctxt "#30511"
+msgid "Español"
+msgstr "Español"
+
+msgctxt "#30512"
+msgid "Português"
+msgstr "Português"
+
+msgctxt "#30513"
+msgid "Nederlands"
+msgstr "Nederlands"
+
+msgctxt "#30514"
+msgid "한국어"
+msgstr "한국어"
+
+msgctxt "#30515"
+msgid "Türkçe"
+msgstr "Türkçe"
+
+msgctxt "#30516"
+msgid "Українська"
+msgstr "Українська"
+
+msgctxt "#30601"
+msgid "Movie collections"
+msgstr "Filmsammlungen"
+
+msgctxt "#30602"
+msgid "Group movies into collections"
+msgstr "Filme in Sammlungen gruppieren"
+
+msgctxt "#30603"
+msgid "Use Anime-Lists collections"
+msgstr "Sammlungen von Anime-Lists verwenden"
+
+msgctxt "#30604"
+msgid "Collection list URL"
+msgstr "URL der Sammlungsliste"
+
+msgctxt "#30605"
+msgid "Use personal collection overrides"
+msgstr "Eigene Sammlungen bevorzugen"
+
+msgctxt "#30606"
+msgid "Personal collection list URL"
+msgstr "URL der eigenen Sammlungsliste"
+
+msgctxt "#30607"
+msgid "Use TMDB collections"
+msgstr "TMDB-Sammlungen verwenden"
+
+msgctxt "#30608"
+msgid "Prefer TMDB over Anime-Lists"
+msgstr "TMDB vor Anime-Lists bevorzugen"
+
+msgctxt "#30609"
+msgid "Certification country (two-letter code)"
+msgstr "Land für Altersfreigaben (zwei Buchstaben)"
+
+msgctxt "#30610"
+msgid "Include YouTube trailers"
+msgstr "YouTube-Trailer einbeziehen"
+
+msgctxt "#30611"
+msgid "Only import AniDB entries marked Movie"
+msgstr "Nur AniDB-Einträge vom Typ Movie importieren"
